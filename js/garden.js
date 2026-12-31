@@ -11,7 +11,7 @@
   const DEFAULT_A = 'Ali Hassan';
   // Photos that hang in the flowers. Drop these files in assets/ to personalise;
   // any that are missing fall back to a flower heart, so nothing ever looks broken.
-  const PHOTOS = ['assets/ali.jpeg', 'assets/photo-2.jpg', 'assets/photo-3.jpg', 'assets/photo-4.jpg', 'assets/photo-5.jpg'];
+  const PHOTOS = ['assets/ali.jpeg', 'assets/aleena-1.jpg', 'assets/aleena-2.jpg', 'assets/aleena-3.jpg', 'assets/aleena-4.jpg'];
   const BLOOMS = ['🌸', '🌷', '🌹', '🌺', '💐'];
   const CAPTIONS = [
     'I planted a whole year here, just for us. 🌱',
