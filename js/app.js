@@ -19,7 +19,7 @@
   const setText = (el, text) => { if (el) el.textContent = text; };
 
   /* ---------- constants ---------- */
-  const SCENE_IDS = ['scene-gift', 'scene-reveal', 'scene-wishes', 'scene-countdown', 'scene-share'];
+  const SCENE_IDS = ['scene-gift', 'scene-reveal', 'scene-wishes', 'scene-countdown'];
   const DEFAULT_TO = 'Beautiful Soul';
   const DEFAULT_FROM = 'Ali Hassan · Mr.Crystal';
   const TARGET = new Date(2027, 0, 1, 0, 0, 0);     // local midnight, 1 Jan 2027
@@ -42,7 +42,7 @@
     opened: false,       // gift opened?
     is2027: false,       // countdown reached
     megaFired: false,    // megaBurst already shown
-    musicOn: false
+    musicOn: false, musicMuted: false,
   };
 
   /* =====================================================
@@ -99,7 +99,7 @@
     const btn = $('btn-next');
     if (btn) {
       btn.hidden = i === 0 || i === scenes.length - 1;
-      btn.textContent = i === 3 ? 'One more thing 💌' : 'Continue ✨';
+      btn.textContent = 'Continue ✨';
     }
     maybeMegaBurst();
     if (i === 1) typeLoop();        // wake typewriter if it was parked
@@ -156,12 +156,12 @@
     }
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) { /* ignore */ }
     audio.unlock();                                   // gesture-gated audio
+    if (!state.musicMuted) { state.musicOn = true; audio.start(); audio.render(); }
     setTimeout(() => {
       goTo(1);
       fx('startFireworks', 1);
       fx('startHearts');
       fx('sparkleTrail', true);
-      if (state.musicOn) audio.start();
     }, 900);
   }
   function bindGift() {
@@ -235,87 +235,16 @@
   }
 
   /* =====================================================
-     6. Share scene
-     ===================================================== */
-  function buildShareUrl(to, from) {
-    const base = location.origin + location.pathname;
-    const q = new URLSearchParams();
-    if (to) q.set('to', to);
-    if (from) q.set('from', from);
-    const qs = q.toString();
-    return qs ? `${base}?${qs}` : base;
-  }
-  function bindShare() {
-    const nameIn = $('share-name');
-    const fromIn = $('share-from');
-    const link = $('share-link');
-    if (fromIn && !fromIn.value) fromIn.value = state.from;
-
-    const current = () => ({
-      to: clean(nameIn && nameIn.value, ''),
-      from: clean(fromIn && fromIn.value, state.from)
-    });
-    const update = () => { const c = current(); setText(link, buildShareUrl(c.to, c.from)); return c; };
-    [nameIn, fromIn].forEach((el) => el && el.addEventListener('input', update));
-    update();
-
-    const wa = $('btn-whatsapp');
-    if (wa) wa.addEventListener('click', () => {
-      const c = update();
-      const url = buildShareUrl(c.to, c.from);
-      const msg = `🎁 I made a little New Year surprise just for you, ${c.to || 'my dear'}… open it 💝 ${url}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    });
-
-    const copy = $('btn-copy');
-    if (copy) {
-      const original = copy.textContent;
-      copy.addEventListener('click', async () => {
-        const c = update();
-        const url = buildShareUrl(c.to, c.from);
-        let ok = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; }
-        } catch (_) { /* fall through */ }
-        if (!ok) {                                   // legacy fallback
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = url; ta.setAttribute('readonly', '');
-            ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
-            document.body.appendChild(ta); ta.select();
-            ok = document.execCommand('copy');
-            document.body.removeChild(ta);
-          } catch (_) { ok = false; }
-        }
-        copy.textContent = ok ? 'Copied 💖' : 'Copy failed 😔';
-        setTimeout(() => { copy.textContent = original; }, 1600);
-      });
-    }
-
-    const native = $('btn-share-native');
-    if (native) {
-      if (!navigator.share) native.hidden = true;
-      else native.addEventListener('click', async () => {
-        const c = update();
-        try {
-          await navigator.share({
-            title: 'A New Year surprise 🎁',
-            text: `🎁 I made a little New Year surprise just for you, ${c.to || 'my dear'}… open it 💝`,
-            url: buildShareUrl(c.to, c.from)
-          });
-        } catch (_) { /* user cancelled */ }
-      });
-    }
-  }
-
-  /* =====================================================
      7. Audio — Web Audio only (soft pad + pentatonic bells)
      ===================================================== */
   const audio = (() => {
-    let ctx = null, master = null, nodes = [], bellTimer = 0, playing = false, stopTimer = 0;
+    let ctx = null, master = null, nodes = [], timers = [], playing = false, stopTimer = 0, chordIdx = 0;
     const AC = window.AudioContext || window.webkitAudioContext;
-    // C major pentatonic, C5..A6
-    const BELLS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].map((s) => 523.25 * Math.pow(2, s / 12));
+    const n2f = (m) => 440 * Math.pow(2, (m - 69) / 12);          // MIDI -> Hz
+    // Dreamy progression: Cmaj7 - Am7 - Fmaj7 - G(add9)  (pad voicings, MIDI)
+    const CHORDS = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 69]];
+    // Melody pool per chord: chord tones + pentatonic colour, one octave up
+    const MELODY = [[72, 76, 79, 83, 86], [69, 72, 76, 79, 84], [65, 69, 72, 76, 81], [67, 71, 74, 79, 81]];
 
     function unlock() {
       if (!AC) return null;
@@ -325,6 +254,7 @@
       } catch (_) { ctx = null; }
       return ctx;
     }
+    const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 
     function start() {
       if (playing || !unlock()) return;
@@ -334,65 +264,96 @@
 
       master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, t);
-      master.gain.exponentialRampToValueAtTime(0.18, t + 0.6);     // fade in
-      master.connect(ctx.destination);
+      master.gain.exponentialRampToValueAtTime(0.42, t + 1.2);           // audible on phone speakers
+      const comp = ctx.createDynamicsCompressor();                        // keeps peaks polite
+      comp.threshold.value = -18; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
+      master.connect(comp).connect(ctx.destination);
 
-      // --- pad: two detuned oscillators → lowpass (LFO-swept) → gain
+      // --- warm pad: 4 voices (triangle + detuned sine pairs) -> lowpass with slow LFO sweep
       const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass'; filter.frequency.value = 520; filter.Q.value = 0.7;
-      const padGain = ctx.createGain(); padGain.gain.value = 0.32;
+      filter.type = 'lowpass'; filter.frequency.value = 1400; filter.Q.value = 0.6;
+      const padGain = ctx.createGain(); padGain.gain.value = 0.16;
       filter.connect(padGain).connect(master);
+      const voices = CHORDS[0].map((m, i) => {
+        const o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = n2f(m); o1.detune.value = -5;
+        const o2 = ctx.createOscillator(); o2.type = 'sine';     o2.frequency.value = n2f(m); o2.detune.value = 6;
+        const g = ctx.createGain(); g.gain.value = i === 0 ? 0.9 : 0.7;
+        o1.connect(g); o2.connect(g); g.connect(filter);
+        o1.start(t); o2.start(t);
+        nodes.push(o1, o2, g);
+        return [o1, o2];
+      });
+      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.07;
+      const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 500;
+      lfo.connect(lfoAmt).connect(filter.frequency); lfo.start(t);
+      nodes.push(lfo, lfoAmt, filter, padGain, comp);
 
-      const oscA = ctx.createOscillator(); oscA.type = 'sine'; oscA.frequency.value = 130.81; oscA.detune.value = -6;      // C3
-      const oscB = ctx.createOscillator(); oscB.type = 'triangle'; oscB.frequency.value = 196.0; oscB.detune.value = 6;    // G3
-      const oscBGain = ctx.createGain(); oscBGain.gain.value = 0.45;
-      oscA.connect(filter); oscB.connect(oscBGain).connect(filter);
+      // --- sparkle bus: bells through a feedback delay
+      const bus = ctx.createGain(); bus.gain.value = 1;
+      const delay = ctx.createDelay(1.0); delay.delayTime.value = 0.375;
+      const fb = ctx.createGain(); fb.gain.value = 0.34;
+      const wet = ctx.createGain(); wet.gain.value = 0.4;
+      bus.connect(master); bus.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(master);
+      nodes.push(bus, delay, fb, wet);
 
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.08;
-      const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 260;
-      lfo.connect(lfoAmt).connect(filter.frequency);
-      [oscA, oscB, lfo].forEach((o) => o.start(t));
-      nodes = [oscA, oscB, lfo, oscBGain, lfoAmt, filter, padGain];
-
-      // --- bell bus with light feedback delay
-      const bellBus = ctx.createGain(); bellBus.gain.value = 0.9;
-      const delay = ctx.createDelay(1.0); delay.delayTime.value = 0.42;
-      const feedback = ctx.createGain(); feedback.gain.value = 0.32;
-      const wet = ctx.createGain(); wet.gain.value = 0.35;
-      bellBus.connect(master);
-      bellBus.connect(delay); delay.connect(feedback).connect(delay); delay.connect(wet).connect(master);
-      nodes.push(bellBus, delay, feedback, wet);
-
-      const bell = () => {
+      const bell = (midi, vel, dur) => {
         if (!playing || !ctx) return;
         const now = ctx.currentTime;
-        const o = ctx.createOscillator(); o.type = 'sine';
-        o.frequency.value = BELLS[Math.floor(Math.random() * BELLS.length)];
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = n2f(midi);
+        const h = ctx.createOscillator(); h.type = 'sine'; h.frequency.value = n2f(midi) * 3;   // bell overtone
+        const hg = ctx.createGain(); hg.gain.value = 0.18;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.22, now + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);   // fast exponential decay
-        o.connect(g).connect(bellBus);
-        o.start(now); o.stop(now + 1.5);
-        o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
-        bellTimer = setTimeout(bell, 600 + Math.random() * 800);
+        g.gain.linearRampToValueAtTime(vel, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g); h.connect(hg).connect(g); g.connect(bus);
+        o.start(now); h.start(now); o.stop(now + dur + 0.1); h.stop(now + dur + 0.1);
+        o.onended = () => { try { o.disconnect(); h.disconnect(); hg.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
       };
-      bellTimer = setTimeout(bell, 400);
+
+      // --- chord changes every 4s, glide the pad; melody follows the chord
+      chordIdx = 0;
+      const changeChord = () => {
+        if (!playing || !ctx) return;
+        chordIdx = (chordIdx + 1) % CHORDS.length;
+        const now = ctx.currentTime;
+        CHORDS[chordIdx].forEach((m, i) => voices[i].forEach((o) => {
+          o.frequency.cancelScheduledValues(now);
+          o.frequency.setValueAtTime(o.frequency.value, now);
+          o.frequency.exponentialRampToValueAtTime(n2f(m), now + 0.9);
+        }));
+        bell(CHORDS[chordIdx][0] + 12, 0.22, 2.4);                       // soft root chime on each change
+        later(changeChord, 4000);
+      };
+      later(changeChord, 4000);
+
+      let step = 0;
+      const melody = () => {
+        if (!playing || !ctx) return;
+        const pool = MELODY[chordIdx];
+        if (Math.random() < 0.82) {                                       // occasional rests
+          const leap = Math.random() < 0.6 ? (Math.random() < 0.5 ? 1 : -1) : Math.floor(Math.random() * pool.length) - step;
+          step = Math.max(0, Math.min(pool.length - 1, step + leap));
+          bell(pool[step], 0.3 + Math.random() * 0.12, 1.6 + Math.random() * 0.8);
+        }
+        later(melody, 420 + Math.random() * 520);
+      };
+      later(melody, 600);
     }
 
     function stop() {
       if (!playing || !ctx || !master) return;
       playing = false;
-      clearTimeout(bellTimer);
+      timers.forEach(clearTimeout); timers = [];
       const t = ctx.currentTime;
       const m = master, list = nodes;
       m.gain.cancelScheduledValues(t);
       m.gain.setValueAtTime(Math.max(m.gain.value, 0.0001), t);
-      m.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);      // fade out
+      m.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);              // fade out
       stopTimer = setTimeout(() => {
         list.forEach((n) => { try { if (n.stop) n.stop(); n.disconnect(); } catch (_) { /* ignore */ } });
         try { m.disconnect(); } catch (_) { /* ignore */ }
-      }, 700);
+      }, 800);
       master = null; nodes = [];
     }
 
@@ -400,11 +361,12 @@
       const btn = $('btn-music');
       if (!btn) return;
       btn.setAttribute('aria-pressed', state.musicOn ? 'true' : 'false');
-      btn.textContent = state.musicOn ? '🔇 Mute' : '🎵 Music';
+      btn.textContent = state.musicOn ? '🔊 Music on' : '🔇 Music off';
     }
 
     function toggle() {
       state.musicOn = !state.musicOn;
+      state.musicMuted = !state.musicOn;                                  // remember an explicit mute
       render();
       if (state.musicOn) { unlock(); start(); } else stop();
     }
@@ -418,9 +380,13 @@
         if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
         else if (state.musicOn && ctx.state === 'suspended') ctx.resume().catch(() => {});
       });
+      // iOS sometimes needs a second gesture to actually resume: retry on the next touch/click
+      const kick = () => { if (state.musicOn && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
+      document.addEventListener('touchend', kick, { passive: true });
+      document.addEventListener('click', kick, { passive: true });
     }
 
-    return { unlock, start, stop, toggle, bind, get playing() { return playing; } };
+    return { unlock, start, stop, toggle, bind, render, get playing() { return playing; } };
   })();
 
   /* =====================================================
@@ -432,7 +398,6 @@
     buildDots();
     bindNav();
     bindGift();
-    bindShare();
     audio.bind();
 
     // Effects canvases (idempotent if effects.js already self-initialised)

@@ -8,14 +8,19 @@ A romantic, joyful, mobile-first New Year greeting experience. Open the gift, wa
 - 3D gift box opening with confetti burst
 - Canvas fireworks (incl. heart-shaped bursts), floating hearts, sparkle trail
 - Shimmering "Happy New Year 2027" reveal with typewriter wishes
-- Swipeable glass wish cards
+- 12 swipeable glass wish cards
 - Live countdown to 2027 with a mega-burst at midnight
 - Personalised links: `?to=Name&from=Sender`
-- One-tap WhatsApp share, copy link, native share
-- Gentle Web Audio music (no external files), haptics
+- Separate creator page (`create.html`) with WhatsApp share, copy link, native share, preview
+- Dreamy Web Audio soundtrack (chord pad + bell melody, no audio files) that starts when the gift opens, haptics
 - Fully responsive, safe-area aware, respects reduced-motion
 
 ## 🔗 Personalise
+Recipients never see a form. Create links on the private creator page:
+
+**Creator page:** https://mrcrysta1.github.io/NewYear2027/create.html
+
+It produces links like:
 ```
 https://mrcrysta1.github.io/NewYear2027/?to=Ayesha&from=Ali
 ```
@@ -26,10 +31,12 @@ See `DESIGN.md` for the system design and module contracts.
 
 ## 📂 Structure
 ```
-index.html      scenes & markup
+index.html      recipient experience (4 scenes)
+create.html     creator page: build & share a personalised link
 css/style.css   design tokens, layout, transitions
 js/effects.js   canvas particle engine (window.Effects)
-js/app.js       scene controller, countdown, share, audio (window.App)
+js/app.js       scene controller, countdown, audio (window.App)
+js/create.js    link builder & sharing for create.html
 ```
 
 Made with 💖 for New Year 2027.

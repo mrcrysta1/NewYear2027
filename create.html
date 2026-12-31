@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Create a New Year Surprise 💌</title>
+  <meta name="description" content="Make a personalised New Year 2027 surprise link and send it to someone you love." />
+  <meta name="theme-color" content="#0b0620" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="page-create">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <canvas id="fx-hearts" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <span class="brand">Mr.Crystal <span class="brand-dot">✦</span> 2027</span>
+    <a class="chip" href="./">🎁 Preview</a>
+  </header>
+
+  <main class="create-wrap">
+    <p class="eyebrow">Pass the magic on</p>
+    <h1 class="title-serif">Send this surprise to<br/>someone you love</h1>
+    <p class="create-sub">Type their name, add yours, and share the link. They'll open a gift made just for them. 💝</p>
+
+    <form class="share-form" onsubmit="return false">
+      <label class="field">
+        <span>Their name</span>
+        <input id="share-name" type="text" maxlength="40" placeholder="e.g. Ayesha" autocomplete="off" autofocus />
+      </label>
+      <label class="field">
+        <span>From</span>
+        <input id="share-from" type="text" maxlength="40" placeholder="Your name" autocomplete="off" />
+      </label>
+      <p id="share-link" class="share-link"></p>
+      <div class="share-actions">
+        <button id="btn-whatsapp" class="btn btn-wa" type="button">💬 Send on WhatsApp</button>
+        <button id="btn-copy" class="btn btn-ghost" type="button">🔗 Copy link</button>
+        <button id="btn-share-native" class="btn btn-ghost" type="button" hidden>📤 Share</button>
+        <a id="btn-preview" class="btn btn-primary" href="./">👀 Preview their surprise</a>
+      </div>
+    </form>
+
+    <footer class="credit">
+      <p class="credit-small">Crafted with 💖 by Ali Hassan · Mr.Crystal</p>
+    </footer>
+  </main>
+
+  <script src="js/effects.js" defer></script>
+  <script src="js/create.js" defer></script>
+</body>
+</html>

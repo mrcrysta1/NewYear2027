@@ -429,3 +429,57 @@ html.is-loaded .topbar { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .2s !important; }
   .fade-up, .year span, .wish-card { opacity: 1; transform: none; }
 }
+
+/* ---------- Small helpers (v2) ---------- */
+.hint-small { margin: 6px 0 0; font-size: 12px; color: var(--muted); opacity: .75; }
+.credit-link {
+  display: inline-block; margin-top: 12px; font-size: 12px; letter-spacing: .08em;
+  color: var(--gold); opacity: .7; text-decoration: none; border-bottom: 1px dotted rgba(255,211,110,.5);
+}
+.credit-link:active, .credit-link:hover { opacity: 1; }
+#scene-countdown .credit { margin-top: 30px; }
+
+/* ---------- Create page ---------- */
+.page-create { overflow: auto; }
+.page-create .topbar .chip { text-decoration: none; display: inline-flex; align-items: center; }
+.create-wrap {
+  position: relative; z-index: 10; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: calc(84px + var(--safe-t)) 20px calc(32px + var(--safe-b));
+  opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+html.is-loaded .create-wrap { opacity: 1; transform: none; }
+.create-sub { margin: 0 0 8px; max-width: 34ch; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.page-create .share-form { margin-top: 18px; }
+.page-create .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.page-create .btn-primary { flex-basis: 100%; animation: none; }
+
+/* ---------- Mobile polish ---------- */
+@media (max-width: 420px) {
+  .topbar { padding-left: 14px; padding-right: 14px; }
+  .brand { font-size: 13px; letter-spacing: .1em; }
+  .scene { padding-left: 16px; padding-right: 16px; }
+  .countdown { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 360px; }
+  .cd-cell { padding: 12px 4px 9px; border-radius: 14px; }
+  .cd-label { font-size: 10px; letter-spacing: .12em; }
+  .wish-card { flex-basis: 82vw; padding: 24px 20px 22px; }
+  .wish-card h3 { font-size: 34px; }
+  .typewriter-wrap { max-width: 30ch; }
+}
+@media (max-height: 700px) {
+  .scene { padding-top: calc(60px + var(--safe-t)); padding-bottom: calc(100px + var(--safe-b)); }
+  .title-script { font-size: clamp(44px, 12vw, 80px); }
+  .year { font-size: clamp(56px, 17vw, 100px); margin-bottom: 10px; }
+  .swipe-hint { bottom: calc(106px + var(--safe-b)); }
+  .wish-card p { font-size: 14px; }
+  #scene-countdown .credit { margin-top: 18px; }
+}
+@media (max-height: 560px) {
+  .scene { justify-content: flex-start; overflow-y: auto; }
+  .gift { --w: 140px; }
+  .hint-small { display: none; }
+}
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
+  .dot:hover { background: rgba(255,255,255,.6); }
+}

@@ -52,6 +52,7 @@
         <div class="gift-shadow"></div>
       </div>
       <p class="hint fade-up d3">Tap the gift to open it <span class="heart-beat">💝</span></p>
+      <p class="hint-small fade-up d3">🔊 turn your sound on</p>
     </section>
 
     <!-- 2 · Reveal -->
@@ -80,31 +81,61 @@
           <h3>Glow</h3>
           <p>You light up every room you walk into. In 2027, may the world finally notice the way I do.</p>
         </article>
+        <article class="wish-card" style="--c1:#ff8fb1;--c2:#ffd36e">
+          <span class="wish-emoji">💌</span>
+          <h3>First Wish</h3>
+          <p>Of all the wishes I could make tonight, the first one is simply you, happy. Everything else can wait.</p>
+        </article>
         <article class="wish-card" style="--c1:#7b2cbf;--c2:#4cc9f0">
           <span class="wish-emoji">🌙</span>
           <h3>Dreams</h3>
           <p>Every dream you whispered to the night sky this year: may it come back to you as reality.</p>
+        </article>
+        <article class="wish-card" style="--c1:#ff5c8a;--c2:#b185db">
+          <span class="wish-emoji">🌹</span>
+          <h3>Forever</h3>
+          <p>If I could gift you anything, it would be the way you look when you're truly happy. I'd give it to you every single day of 2027.</p>
         </article>
         <article class="wish-card" style="--c1:#9ef0d1;--c2:#7b2cbf">
           <span class="wish-emoji">🌷</span>
           <h3>Joy</h3>
           <p>Twelve new months of laughter, spontaneous dances, and coffee that is always the right temperature.</p>
         </article>
+        <article class="wish-card" style="--c1:#ffd36e;--c2:#b185db">
+          <span class="wish-emoji">⭐</span>
+          <h3>Starlight</h3>
+          <p>The sky will be full of fireworks tonight, but my favourite light in the whole world is still your smile.</p>
+        </article>
         <article class="wish-card" style="--c1:#ff5c8a;--c2:#ffd36e">
           <span class="wish-emoji">💝</span>
           <h3>Love</h3>
           <p>May you be loved the way you love others: completely, loudly, and without conditions.</p>
+        </article>
+        <article class="wish-card" style="--c1:#4cc9f0;--c2:#ff5c8a">
+          <span class="wish-emoji">🫶</span>
+          <h3>Always</h3>
+          <p>On your bright days I'll cheer the loudest. On your quiet ones I'll sit beside you. All year long.</p>
         </article>
         <article class="wish-card" style="--c1:#b185db;--c2:#ff5c8a">
           <span class="wish-emoji">🦋</span>
           <h3>Becoming</h3>
           <p>You are already wonderful. This year, may you simply become even more yourself.</p>
         </article>
+        <article class="wish-card" style="--c1:#ff8fb1;--c2:#9ef0d1">
+          <span class="wish-emoji">☕</span>
+          <h3>Little Things</h3>
+          <p>Slow mornings, warm hugs, songs that feel like they were written about you. May 2027 be made of little perfect things.</p>
+        </article>
+        <article class="wish-card" style="--c1:#ffd36e;--c2:#ff5c8a">
+          <span class="wish-emoji">🎆</span>
+          <h3>Midnight</h3>
+          <p>When the clock strikes twelve, close your eyes and know this: someone out there is wishing for your happiness harder than for their own.</p>
+        </article>
       </div>
       <p class="swipe-hint" aria-hidden="true">← swipe the cards →</p>
     </section>
 
-    <!-- 4 · Countdown -->
+    <!-- 4 · Countdown (final scene) -->
     <section id="scene-countdown" class="scene" aria-label="Countdown to 2027">
       <p class="eyebrow">The magic moment</p>
       <h2 id="cd-title" class="title-serif">Counting down to 2027</h2>
@@ -116,31 +147,10 @@
       </div>
       <p class="cd-sub">Until then, I'm saving the first wish of the year for you. 🌟</p>
       <p class="cd-2027">The sky is yours tonight. Make a wish. 🎆</p>
-    </section>
-
-    <!-- 5 · Share -->
-    <section id="scene-share" class="scene" aria-label="Share this surprise">
-      <p class="eyebrow">Pass the magic on</p>
-      <h2 class="title-serif">Send this surprise to<br/>someone you love</h2>
-      <form class="share-form" onsubmit="return false">
-        <label class="field">
-          <span>Their name</span>
-          <input id="share-name" type="text" maxlength="40" placeholder="e.g. Ayesha" autocomplete="off" />
-        </label>
-        <label class="field">
-          <span>From</span>
-          <input id="share-from" type="text" maxlength="40" placeholder="Your name" autocomplete="off" />
-        </label>
-        <p id="share-link" class="share-link"></p>
-        <div class="share-actions">
-          <button id="btn-whatsapp" class="btn btn-wa" type="button">💬 Send on WhatsApp</button>
-          <button id="btn-copy" class="btn btn-ghost" type="button">🔗 Copy link</button>
-          <button id="btn-share-native" class="btn btn-ghost" type="button" hidden>📤 Share</button>
-        </div>
-      </form>
       <footer class="credit">
         <p>Sent with love by <strong data-from>Ali Hassan · Mr.Crystal</strong></p>
-        <p class="credit-small">Crafted with 💖 for New Year 2027</p>
+        <p class="credit-small">Happy New Year 2027 💖</p>
+        <a class="credit-link" href="create.html">✦ make one for someone you love ✦</a>
       </footer>
     </section>
 
