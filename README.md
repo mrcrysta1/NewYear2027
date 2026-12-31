@@ -16,6 +16,14 @@ A romantic, joyful, mobile-first New Year greeting experience. Open the gift, wa
 - Optional real song: drop `assets/song.mp3` and it plays instead of the built-in music (see `assets/README.txt`)
 - Fully responsive, safe-area aware, respects reduced-motion
 
+## 🌹 Couples Garden page
+A second standalone experience (`garden.html`) inspired by the "garden of the year" idea:
+walk into a night garden, your photos hang from vines in the flowers, then a 3·2·1 countdown
+flips 2026 into 2027 with fireworks. Personalise names with `?a=Name1&b=Name2`, and add couple
+photos as `assets/ali.jpeg`, `assets/photo-2.jpg` … `photo-5.jpg` (see `assets/README.txt`).
+
+Live: https://mrcrysta1.github.io/NewYear2027/garden.html
+
 ## 🔗 Personalise
 Recipients never see a form. Create links on the private creator page:
 

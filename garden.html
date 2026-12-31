@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Our Garden of 2027 🌹</title>
+  <meta name="description" content="A garden where a whole year blooms. Walk in together, find your photos in the flowers, and watch 2026 turn into 2027." />
+  <meta name="theme-color" content="#0b0620" />
+  <meta property="og:title" content="Our Garden of 2027 🌹" />
+  <meta property="og:description" content="Walk into a garden made just for us. 3, 2, 1 — Happy New Year 2027 💍" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌹</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+</head>
+<body class="page-garden">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="fx-fireworks" aria-hidden="true"></canvas>
+  <canvas id="fx-hearts" aria-hidden="true"></canvas>
+  <div class="fireflies" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="brand">Mr.Crystal <span class="brand-dot">✦</span> 2027</span>
+    <button id="btn-music" class="chip" type="button" aria-pressed="false">🎵 Music</button>
+  </header>
+
+  <main class="garden-stage">
+
+    <!-- 1 · Intro -->
+    <section id="g-intro" class="g-scene is-active" aria-label="Enter the garden">
+      <p class="eyebrow fade-up">I planted a whole year for us</p>
+      <h1 class="title-script fade-up d1">Our Garden<br/>of 2027</h1>
+      <p id="g-names" class="g-names fade-up d2">Ali Hassan &amp; You</p>
+      <p class="hint fade-up d3">A garden where every flower remembers us 🌹</p>
+      <button id="g-enter" class="btn btn-primary" type="button">Walk in together 🌷</button>
+    </section>
+
+    <!-- 2 · The garden -->
+    <section id="g-garden" class="g-scene" aria-label="Our garden">
+      <div id="g-frames" class="garden-frames"></div>
+      <div class="garden-copy">
+        <p id="g-caption" class="g-caption"></p>
+      </div>
+      <div class="flowerbed" aria-hidden="true"></div>
+      <button id="g-begin" class="btn btn-primary" type="button">Begin the countdown ✨</button>
+    </section>
+
+    <!-- 3 · Countdown + flip -->
+    <section id="g-count" class="g-scene" aria-label="New Year countdown">
+      <div id="g-321" class="count321" aria-hidden="true"></div>
+      <div id="g-flip" class="yearflip" hidden>
+        <div class="yf-card">
+          <span class="yf-old">2026</span>
+          <span class="yf-new">2027</span>
+        </div>
+      </div>
+      <div id="g-final" class="g-final" hidden>
+        <p class="eyebrow">✦ ✦ ✦</p>
+        <h2 class="title-script shimmer">Happy New Year</h2>
+        <p id="g-final-names" class="g-names">Ali Hassan &amp; You 💍</p>
+        <p class="g-final-line">Here's to a whole year of us. 🌹</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/effects.js?v=7" defer></script>
+  <script src="js/garden.js?v=7" defer></script>
+</body>
+</html>

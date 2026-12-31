@@ -25,3 +25,19 @@ Free, legal festive music you can download and rename to song.mp3:
   - Incompetech          https://incompetech.com/     (attribution)
 
 Tip: keep the file small (ideally under ~3-4 MB) so it loads fast on phones.
+
+
+COUPLES GARDEN PAGE (garden.html)
+=================================
+The garden page hangs photos in the flowers. To use your own couple photos,
+add these files in THIS folder (any you skip show a flower instead):
+
+    ali.jpeg   (already here — first frame)
+    photo-2.jpg
+    photo-3.jpg
+    photo-4.jpg
+    photo-5.jpg
+
+Personalise the names in the link:
+    garden.html?a=Ali%20Hassan&b=Ayesha
+('a' is the first name, 'b' is the second; 'to=' also works for the second.)
