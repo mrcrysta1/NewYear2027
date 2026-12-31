@@ -38,7 +38,7 @@
     if (cw) {
       const col = document.createElement('div'); col.className = 'collage';
       const pts = heartPoints(20); pts.sort((a, b) => b.v - a.v);
-      pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("assets/aleena-${(idx % 18) + 1}.jpg")`; col.appendChild(t); });
+      pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; const src = pt.u < 0 ? 'assets/ali.jpeg' : ('assets/aleena-' + ((idx % 18) + 1) + '.jpg'); t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("${src}")`; col.appendChild(t); });
       const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = COLLAGE_QUOTE;
       cw.appendChild(col); cw.appendChild(q);
     }
@@ -53,10 +53,12 @@
     }
   }
 
+  function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function bigFirst(nm) { const e = esc(nm); return e ? '<span class="cap">' + e.charAt(0) + '</span>' + e.slice(1) : e; }
   function setNames() {
     const label = `${A} & ${B}`;
-    const n = $('g3-names'); if (n) n.textContent = label;
-    const f = $('g3-finale-names'); if (f) f.textContent = label + ' 🎉';
+    const n = $('g3-names'); if (n) n.innerHTML = bigFirst(A) + ' &amp; ' + bigFirst(B);
+    const f = $('g3-finale-names'); if (f) f.innerHTML = bigFirst(A) + ' &amp; ' + bigFirst(B) + ' 🎉';
     document.title = `Our Garden of 2027 — ${label} 🌹`;
   }
 
@@ -150,7 +152,7 @@
     return grp;
   }
 
-  function photoFrame(x, z, url, face) {
+  function photoFrame(x, z, url, face, label) {
     const grp = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 6), new THREE.MeshStandardMaterial({ color: 0x241427 }));
     pole.position.set(x, 1.05, z); grp.add(pole);
@@ -161,6 +163,10 @@
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
     photo.position.set(x, 2.45, z + (face > 0 ? 0.04 : -0.04)); photo.rotation.y = face > 0 ? 0 : Math.PI;
     grp.add(photo); frames.push(grp);
+    if (label) {
+      const lt = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshBasicMaterial({ map: textTexture(label, '#ffd36e', 'bold 72px Poppins, sans-serif'), transparent: true }));
+      lt.position.set(x, 1.52, z + (face > 0 ? 0.05 : -0.05)); lt.rotation.y = face > 0 ? 0 : Math.PI; grp.add(lt);
+    }
     grp.rotation.y = face > 0 ? -0.35 * Math.sign(x) : Math.PI + 0.35 * Math.sign(x);
     return grp;
   }
@@ -188,6 +194,26 @@
   }
   function setCaption(idx) { const el = $('g3-caption'); if (!el) return; el.textContent = CAPTIONS[idx] || ''; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 
+  function flowerNumber(text, cz) {
+    const grp = new THREE.Group();
+    const cw = 256, ch = 100; const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); g.fillStyle = '#fff'; g.font = 'bold 92px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cw / 2, ch / 2 + 4);
+    const data = g.getImageData(0, 0, cw, ch).data; const scale = 0.065, step = 3;
+    for (let y = 0; y < ch; y += step) for (let x = 0; x < cw; x += step) {
+      if (data[(y * cw + x) * 4] > 128 && Math.random() < 0.8) {
+        const col = PINKS[(Math.random() * 4) | 0];
+        const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + Math.random() * 0.06, 0), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .4, flatShading: true }));
+        f.position.set((x - cw / 2) * scale, (ch / 2 - y) * scale + 4.6, cz + (Math.random() - .5) * 0.4); grp.add(f);
+      }
+    }
+    return grp;
+  }
+  function pathTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#6b5a7a'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 4;
+    for (let i = 0; i <= 256; i += 42) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 34); return t;
+  }
   function build() {
     const host = $('gl');
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -217,21 +243,24 @@
     // ground + path
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 120), new THREE.MeshStandardMaterial({ color: 0x163a22, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 120), new THREE.MeshStandardMaterial({ color: 0x6b5a7a, roughness: .9 }));
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 120), new THREE.MeshStandardMaterial({ color: 0xffffff, map: pathTexture(), roughness: .9 }));
     path.rotation.x = -Math.PI / 2; path.position.y = 0.02; scene.add(path);
 
     // arches
     scene.add(roseArch(2)); scene.add(roseArch(-6)); scene.add(roseArch(-14));
 
     // flower beds, lamps, string lights, frames along the path
-    for (let z = 12; z > -22; z -= 3) {
-      scene.add(flowerCluster(-3 - Math.random(), z, 7, 2.2));
-      scene.add(flowerCluster(3 + Math.random(), z, 7, 2.2));
+    for (let z = 12; z > -22; z -= 2) {
+      scene.add(flowerCluster(-3 - Math.random(), z, 10, 2.6));
+      scene.add(flowerCluster(3 + Math.random(), z, 10, 2.6));
+      if (Math.random() < 0.5) scene.add(flowerCluster((Math.random() - .5) * 2, z, 4, 1.4));
     }
     const lampZ = [10, 4, -2, -8, -14];
     lampZ.forEach((z, i) => { scene.add(lampPost(-2.4, z)); scene.add(lampPost(2.4, z)); if (i < lampZ.length - 1) { scene.add(stringLights(-2.4, z, -2.4, lampZ[i + 1], 3)); scene.add(stringLights(2.4, z, 2.4, lampZ[i + 1], 3)); } });
-    const frameZ = [8, 3, -3, -9, -13];
-    frameZ.forEach((z, i) => { const left = i % 2 === 0; photoFrame(left ? -3.1 : 3.1, z, PHOTOS[i % PHOTOS.length], left ? 1 : -1); });
+    const frameSrc = ['assets/ali.jpeg', 'assets/aleena-1.jpg', 'assets/aleena-6.jpg', 'assets/aleena-3.jpg', 'assets/aleena-9.jpg', 'assets/aleena-13.jpg', 'assets/aleena-8.jpg', 'assets/aleena-16.jpg'];
+    const frameLbl = ['us 🤝', 'chai break ☕', 'the trip ✈️', 'that laugh 😂', 'core memory ✨', 'bestie 💛', 'iconic', 'golden hour'];
+    const frameZ = [11, 7, 3, -1, -5, -9, -12, -15];
+    frameZ.forEach((z, i) => { const left = i % 2 === 0; photoFrame(left ? -3.1 : 3.1, z, frameSrc[i % frameSrc.length], left ? 1 : -1, frameLbl[i % frameLbl.length]); });
 
     // two friends — a girl and a boy — who walk ahead of you
     peeps = new THREE.Group();
@@ -247,8 +276,7 @@
     yr.position.set(0, 3.5, 1.5); scene.add(yr); yr.userData.isYear = true; scene._yr = yr;
 
     // giant 2027 for the finale (hidden until then)
-    bigYear = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), new THREE.MeshBasicMaterial({ map: textTexture('2027', '#ff5c8a', 'bold 190px "Playfair Display", serif'), transparent: true }));
-    bigYear.position.set(0, 5, -24); bigYear.visible = false; scene.add(bigYear);
+    bigYear = flowerNumber('2027', -22); bigYear.visible = false; scene.add(bigYear);
 
     // petals
     const pg = new THREE.BufferGeometry(); const pp = [];
