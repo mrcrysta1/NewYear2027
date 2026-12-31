@@ -1,7 +1,7 @@
-/* story.js — "Our Story", an Instagram-stories-style love journey that
-   combines gift, photo chapters, a constellation heart, a 3·2·1 countdown
-   and a New Year finale into ONE tap-through page.
-   Name comes from the URL (no input is ever shown). Signed by Ali. */
+/* story.js — "Our Story", a tap-through journey for a best friend.
+   Photos appear as a HEART-SHAPED COLLAGE and as MOVING POLAROID FRAMES
+   (not full-screen), with loving + funny best-friend quotes, a countdown,
+   and a New Year finale. Name comes from the URL (no input shown). */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -9,116 +9,135 @@
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
   const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 
-  // Names from the URL — if present, we use them and never ask.
   let TO = 'Aleena';
   const FROM = 'Ali';
-  (function readName() {
-    let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); }
-    TO = clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena');
-  })();
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena'); })();
 
-  // The story. Photo chapters use Aleena's pictures.
-  const PHOTO = (n) => `assets/aleena-${n}.jpg`;
+  const N_PHOTOS = 18;
+  const PHOTO = (n) => `assets/aleena-${((n - 1) % N_PHOTOS) + 1}.jpg`;
+
+  // Loving + funny best-friend quotes (my own).
+  const QUOTES_LOVE = [
+    'Some people look their whole life for a friend like you. I got lucky early. 💛',
+    'You are the sister the world forgot to give me.',
+    'Every memory worth keeping somehow has you in it.',
+    'Distance means nothing when someone means everything. 🌙'
+  ];
+  const QUOTES_FUN = [
+    "We'll be the troublemakers in the nursing home one day. 😎",
+    "Best friend: the one who laughs at your dumb jokes louder than you do. 😂",
+    "If lost, please return to Aleena — she keeps the other half of my brain. 🧠",
+    "Thanks for replying 'same' every time I say I'm hungry at 2am. 🍟"
+  ];
+
   function slides() {
     return [
       { type: 'cover', eyebrow: `for ${TO}`, title: 'Our Story', note: 'a little something I built for you — tap to begin 💌' },
-      { type: 'text', title: 'Before the new year begins…', text: 'I wanted to tell you the whole story. Our story.' },
-      { type: 'photo', photo: PHOTO(1), text: 'It started with you — just you, and that smile.' },
-      { type: 'photo', photo: PHOTO(6), text: 'The first time I really saw you, the room went quiet.' },
-      { type: 'photo', photo: PHOTO(3), text: 'You make getting dressed up look effortless. 🌸' },
-      { type: 'photo', photo: PHOTO(4), text: 'Even behind a veil, your eyes said everything.' },
-      { type: 'photo', photo: PHOTO(7), text: 'My favourite view, on any day of the year.' },
-      { type: 'photo', photo: PHOTO(9), text: 'You turn ordinary moments into memories I keep. 💫' },
-      { type: 'photo', photo: PHOTO(8), text: 'Soft, kind, and impossibly pretty. All of it, you.' },
-      { type: 'photo', photo: PHOTO(10), text: 'That face. That laugh. My whole heart. 💖' },
-      { type: 'photo', photo: PHOTO(2), text: 'Through every season, somehow it has always been you.' },
-      { type: 'heart', text: 'Our love, written across the stars.' },
-      { type: 'photo', photo: PHOTO(5), text: 'And now here we are, at the edge of a brand new year.' },
+      { type: 'text', title: '', text: 'Because every picture has a story to tell. 💛' },
+      { type: 'collage', quote: `…and my favourite story is you, ${TO}.` },
+      { type: 'frames', bank: [1, 6, 3, 9, 7, 8], quote: QUOTES_LOVE[0] },
+      { type: 'quote', kind: 'fun', text: QUOTES_FUN[0] },
+      { type: 'frames', bank: [13, 4, 10, 2, 12, 17], quote: QUOTES_LOVE[1] },
+      { type: 'quote', kind: 'love', text: QUOTES_LOVE[2] },
+      { type: 'quote', kind: 'fun', text: QUOTES_FUN[1] },
+      { type: 'frames', bank: [5, 11, 15, 14, 16, 18], quote: QUOTES_FUN[2] },
+      { type: 'quote', kind: 'love', text: QUOTES_LOVE[3] },
+      { type: 'heart', text: 'Here is to us — and every story still to come.' },
       { type: 'count' },
       { type: 'finale' }
     ];
   }
 
-  const DUR = { cover: 0, text: 4200, photo: 4600, heart: 5200, count: 6200, finale: 0 };
-
+  const DUR = { cover: 0, text: 4200, collage: 6000, frames: 5200, quote: 4200, heart: 5000, count: 6200, finale: 0 };
   let data = [], els = [], bars = [], i = 0, timer = 0, started = false;
+
+  function esc(t) { return String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+
+  // points inside a heart, weighted nicely, for the collage
+  function heartPoints(count) {
+    const pts = []; let guard = 0;
+    while (pts.length < count && guard < count * 60) {
+      guard++;
+      const u = Math.random() * 2.6 - 1.3, v = Math.random() * 2.5 - 1.1;
+      if (Math.pow(u * u + v * v - 1, 3) - u * u * v * v * v <= 0) pts.push({ u, v });
+    }
+    return pts;
+  }
+
+  function buildCollage() {
+    const wrap = document.createElement('div'); wrap.className = 'collage';
+    const pts = heartPoints(reduce ? 14 : 22);
+    pts.sort((a, b) => (b.v) - (a.v));           // top-down reveal
+    pts.forEach((p, idx) => {
+      const t = document.createElement('div'); t.className = 'collage-tile';
+      const x = 50 + p.u * 33, y = 46 - p.v * 32;
+      const rot = (Math.random() * 14 - 7).toFixed(1);
+      t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${rot}deg;background-image:url("${PHOTO(idx + 1)}")`;
+      wrap.appendChild(t);
+    });
+    return wrap;
+  }
+
+  function buildFrames(bank) {
+    const row = document.createElement('div'); row.className = 'frames-row';
+    const make = () => bank.forEach((n, k) => {
+      const po = document.createElement('div'); po.className = 'polaroid'; po.style.setProperty('--r', (k % 2 ? 4 : -4) + 'deg');
+      po.innerHTML = `<div class="po-photo" style="background-image:url('${PHOTO(n)}')"></div><span class="po-cap">${['us 💛', 'bestie', 'core memory', '✨', 'forever', 'my fav'][k % 6]}</span>`;
+      row.appendChild(po);
+    });
+    make(); make();                               // duplicate for seamless marquee
+    const track = document.createElement('div'); track.className = 'frames-track'; track.appendChild(row);
+    return track;
+  }
 
   function build() {
     const story = $('story'), barWrap = $('story-bars');
     if (!story) return;
-    data = slides();
-    story.innerHTML = ''; barWrap.innerHTML = ''; els = []; bars = [];
-    data.forEach((s, idx) => {
-      const sec = document.createElement('section');
-      sec.className = 'slide slide-' + s.type;
-      if (s.type === 'photo') {
-        sec.style.setProperty('--img', `url("${s.photo}")`);
-        sec.innerHTML = `<div class="slide-photo" style="background-image:var(--img)"></div><div class="slide-shade"></div><p class="slide-cap">${esc(s.text)}</p>`;
-      } else if (s.type === 'cover') {
-        sec.innerHTML = `<p class="eyebrow">${esc(s.eyebrow)}</p><h1 class="title-script shimmer">${esc(s.title)}</h1><p class="slide-note">${esc(s.note)}</p><span class="tap-pulse">tap ✨</span>`;
-      } else if (s.type === 'text') {
-        sec.innerHTML = `<h2 class="title-serif">${esc(s.title)}</h2><p class="slide-cap mid">${esc(s.text)}</p>`;
-      } else if (s.type === 'heart') {
-        sec.innerHTML = `<p class="gx-constellation top">${esc(TO)}</p><div class="story-heart"><span></span></div><p class="gx-constellation bot">${esc(FROM)}</p><p class="slide-cap mid under">${esc(s.text)}</p>`;
-      } else if (s.type === 'count') {
-        sec.innerHTML = `<div id="story-321" class="count321"></div><div id="story-flip" class="yearflip" hidden><div class="yf-card"><span class="yf-old">2026</span><span class="yf-new">2027</span></div></div>`;
-      } else if (s.type === 'finale') {
-        sec.innerHTML = `<p class="eyebrow">✦ ✦ ✦</p><h2 class="title-script shimmer big">Happy New Year</h2><p class="story-names">${esc(FROM)} &amp; ${esc(TO)} 💍</p><p class="slide-cap mid">Here's to 2027 — and a whole year of us. Forever. 💖</p><button id="story-replay" class="btn btn-ghost" type="button">Replay 🔁</button>`;
-      }
+    data = slides(); story.innerHTML = ''; barWrap.innerHTML = ''; els = []; bars = [];
+    data.forEach((s) => {
+      const sec = document.createElement('section'); sec.className = 'slide slide-' + s.type;
+      if (s.type === 'cover') sec.innerHTML = `<p class="eyebrow">${esc(s.eyebrow)}</p><h1 class="title-script shimmer">${esc(s.title)}</h1><p class="slide-note">${esc(s.note)}</p><span class="tap-pulse">tap ✨</span>`;
+      else if (s.type === 'text') sec.innerHTML = `<p class="slide-cap mid big-quote">${esc(s.text)}</p>`;
+      else if (s.type === 'collage') { sec.appendChild(buildCollage()); const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = s.quote; sec.appendChild(q); }
+      else if (s.type === 'frames') { const q = document.createElement('p'); q.className = 'frames-quote'; q.textContent = s.quote; sec.appendChild(q); sec.appendChild(buildFrames(s.bank)); }
+      else if (s.type === 'quote') sec.innerHTML = `<div class="bigquote ${s.kind}"><span class="q-mark">${s.kind === 'fun' ? '😄' : '💗'}</span><p>${esc(s.text)}</p></div>`;
+      else if (s.type === 'heart') sec.innerHTML = `<p class="gx-constellation top">${esc(TO)}</p><div class="story-heart"><span></span></div><p class="gx-constellation bot">${esc(FROM)}</p><p class="slide-cap mid under">${esc(s.text)}</p>`;
+      else if (s.type === 'count') sec.innerHTML = `<div id="story-321" class="count321"></div><div id="story-flip" class="yearflip" hidden><div class="yf-card"><span class="yf-old">2026</span><span class="yf-new">2027</span></div></div>`;
+      else if (s.type === 'finale') sec.innerHTML = `<p class="eyebrow">✦ ✦ ✦</p><h2 class="title-script shimmer big">Happy New Year</h2><p class="story-names">${esc(FROM)} &amp; ${esc(TO)} 💛</p><p class="slide-cap mid">Here's to 2027 — same best friend, brand new year. 🥂</p><button id="story-replay" class="btn btn-ghost" type="button">Replay 🔁</button>`;
       story.appendChild(sec); els.push(sec);
-
-      const bar = document.createElement('div'); bar.className = 'story-bar'; const fillEl = document.createElement('i'); bar.appendChild(fillEl); barWrap.appendChild(bar); bars.push(fillEl);
+      const bar = document.createElement('div'); bar.className = 'story-bar'; const f = document.createElement('i'); bar.appendChild(f); barWrap.appendChild(bar); bars.push(f);
     });
   }
-  function esc(t) { return String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 
   function setBars() {
-    bars.forEach((f, k) => {
-      f.style.transition = 'none';
-      f.style.width = k < i ? '100%' : '0%';
-    });
+    bars.forEach((f, k) => { f.style.transition = 'none'; f.style.width = k < i ? '100%' : '0%'; });
     const dur = DUR[data[i].type];
-    if (dur > 0 && !reduce) { requestAnimationFrame(() => { const f = bars[i]; if (f) { f.style.transition = `width ${dur}ms linear`; f.style.width = '100%'; } }); }
-    else if (bars[i]) bars[i].style.width = data[i].type === 'cover' || data[i].type === 'finale' ? '100%' : '0%';
+    if (dur > 0 && !reduce) requestAnimationFrame(() => { const f = bars[i]; if (f) { f.style.transition = `width ${dur}ms linear`; f.style.width = '100%'; } });
+    else if (bars[i]) bars[i].style.width = (data[i].type === 'cover' || data[i].type === 'finale') ? '100%' : '0%';
   }
 
   function show(n) {
     i = Math.max(0, Math.min(data.length - 1, n));
     els.forEach((el, k) => el.classList.toggle('is-active', k === i));
-    setBars();
-    clearTimeout(timer);
+    setBars(); clearTimeout(timer);
     const s = data[i];
     if (s.type === 'count') runCountdown();
-    if (s.type === 'heart') { fx('startHearts'); }
+    if (s.type === 'heart' || s.type === 'collage') fx('startHearts');
     if (s.type === 'finale') { fx('startFireworks', 2.2); fx('startHearts'); fx('megaBurst'); if (window.Jukebox) window.Jukebox.celebrate(); try { if (navigator.vibrate) navigator.vibrate([40, 60, 120]); } catch (_) {} }
-    const dur = DUR[s.type];
-    if (dur > 0) timer = setTimeout(next, dur);
+    const dur = DUR[s.type]; if (dur > 0) timer = setTimeout(next, dur);
   }
   function next() { if (i < data.length - 1) show(i + 1); }
   function prev() { show(i - 1); }
-
-  function begin() {
-    if (started) return; started = true;
-    if (window.Jukebox) { window.Jukebox.unlock(); window.Jukebox.start(); }
-    fx('startHearts'); fx('sparkleTrail', true);
-    next();
-  }
+  function begin() { if (started) return; started = true; if (window.Jukebox) { window.Jukebox.unlock(); window.Jukebox.start(); } fx('startHearts'); fx('sparkleTrail', true); next(); }
 
   function runCountdown() {
-    const box = $('story-321'), flip = $('story-flip');
-    if (!box) return; box.textContent = ''; if (flip) { flip.hidden = true; flip.classList.remove('go'); }
+    const box = $('story-321'), flip = $('story-flip'); if (!box) return;
+    box.textContent = ''; if (flip) { flip.hidden = true; flip.classList.remove('go'); }
     let n = 3;
     const beat = () => {
-      if (data[i].type !== 'count') return;      // user navigated away
-      if (n > 0) {
-        box.textContent = String(n); box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
-        try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
-        n--; setTimeout(beat, 1000);
-      } else {
-        box.textContent = '';
-        if (flip) { flip.hidden = false; flip.classList.add('go'); }
-        fx('burst', innerWidth / 2, innerHeight * 0.44, { count: 80 });
-      }
+      if (data[i].type !== 'count') return;
+      if (n > 0) { box.textContent = String(n); box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {} n--; setTimeout(beat, 1000); }
+      else { box.textContent = ''; if (flip) { flip.hidden = false; flip.classList.add('go'); } fx('burst', innerWidth / 2, innerHeight * 0.44, { count: 80 }); }
     };
     beat();
   }
@@ -127,18 +146,12 @@
     build();
     if (window.Jukebox) window.Jukebox.bind();
     fx('init', { fireworksCanvas: $('fx-fireworks'), heartsCanvas: $('fx-hearts') });
-
-    // Tap zones: right = next, left = back. The cover's first tap begins.
     const nextBtn = $('story-next'), prevBtn = $('story-prev');
     const onNext = () => { if (!started) { begin(); return; } next(); };
     if (nextBtn) nextBtn.addEventListener('click', onNext);
     if (prevBtn) prevBtn.addEventListener('click', () => { if (started) prev(); else begin(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') onNext(); else if (e.key === 'ArrowLeft') { if (started) prev(); } });
-
-    document.addEventListener('click', (e) => {   // replay button
-      if (e.target && e.target.id === 'story-replay') { started = false; i = 0; show(0); setTimeout(begin, 50); }
-    });
-
+    document.addEventListener('click', (e) => { if (e.target && e.target.id === 'story-replay') { started = false; i = 0; show(0); setTimeout(begin, 50); } });
     show(0);
     document.documentElement.classList.add('is-loaded');
   }
