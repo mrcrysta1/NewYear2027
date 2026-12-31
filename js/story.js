@@ -56,7 +56,7 @@
     ];
   }
 
-  const DUR = { cover: 0, text: 4200, collage: 6000, frames: 5200, quote: 4200, heart: 5000, count: 6200, finale: 0 };
+  const DUR = { cover: 0, text: 4200, collage: 6000, frames: 0, quote: 4200, heart: 5000, count: 6200, finale: 0 };
   let data = [], els = [], bars = [], i = 0, timer = 0, started = false;
 
   function esc(t) { return String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
@@ -95,6 +95,10 @@
     });
     make(); make();
     const track = document.createElement('div'); track.className = 'frames-track'; track.appendChild(row); dragScroll(track);
+    let px = 0, moved = 0;
+    track.addEventListener('pointerdown', (e) => { px = e.clientX; moved = 0; });
+    track.addEventListener('pointermove', (e) => { moved = Math.max(moved, Math.abs(e.clientX - px)); });
+    track.addEventListener('pointerup', () => { if (moved < 8) next(); });
     return track;
   }
 
@@ -107,7 +111,7 @@
       if (s.type === 'cover') sec.innerHTML = `<p class="eyebrow">${esc(s.eyebrow)}</p><h1 class="title-script shimmer">${esc(s.title)}</h1><p class="slide-note">${esc(s.note)}</p><span class="tap-pulse">tap ✨</span>`;
       else if (s.type === 'text') sec.innerHTML = `<p class="slide-cap mid big-quote">${esc(s.text)}</p>`;
       else if (s.type === 'collage') { sec.appendChild(buildCollage()); const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = s.quote; sec.appendChild(q); }
-      else if (s.type === 'frames') { const q = document.createElement('p'); q.className = 'frames-quote'; q.textContent = s.quote; sec.appendChild(q); sec.appendChild(buildFrames(s.bank)); }
+      else if (s.type === 'frames') { const q = document.createElement('p'); q.className = 'frames-quote'; q.textContent = s.quote; sec.appendChild(q); sec.appendChild(buildFrames(s.bank)); const h = document.createElement('p'); h.className = 'swipe-hintline'; h.textContent = 'swipe photos • tap to continue →'; sec.appendChild(h); }
       else if (s.type === 'quote') sec.innerHTML = `<div class="bigquote ${s.kind}"><span class="q-mark">${s.kind === 'fun' ? '😄' : '💗'}</span><p>${esc(s.text)}</p></div>`;
       else if (s.type === 'heart') sec.innerHTML = `<p class="gx-constellation top">${esc(TO)}</p><div class="story-heart"><span></span></div><p class="gx-constellation bot">${esc(FROM)}</p><p class="slide-cap mid under">${esc(s.text)}</p>`;
       else if (s.type === 'count') sec.innerHTML = `<div id="story-321" class="count321"></div><div id="story-flip" class="yearflip" hidden><div class="yf-card"><span class="yf-old">2026</span><span class="yf-new">2027</span></div></div>`;
