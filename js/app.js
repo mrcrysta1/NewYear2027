@@ -461,6 +461,8 @@
       probeFile();
       const btn = $('btn-music');
       if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      const autostart = () => { if (state.musicMuted || state.musicOn) return; state.musicOn = true; unlock(); start(); render(); };
+      ['pointerdown', 'touchend', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, autostart, { once: true, passive: true }));
       render();
       document.addEventListener('visibilitychange', () => {   // be polite when tab hidden
         if (useFile && fileEl) {

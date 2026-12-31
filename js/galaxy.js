@@ -220,7 +220,10 @@
     function celebrate() { if (!unlock()) return; const now = ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = n2f(m); const g = ctx.createGain(); const s = now + i * 0.08; g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.25, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 1.6); o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + 1.7); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (_) {} }; }); if (!playing) start(); }
     function render() { const b = $('btn-music'); if (!b) return; b.setAttribute('aria-pressed', playing ? 'true' : 'false'); b.textContent = playing ? '🔊 Music on' : '🎵 Music'; }
     function toggle() { if (playing) stop(); else { unlock(); start(); } render(); }
-    function bind() { probe(); const b = $('btn-music'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(); }); document.addEventListener('visibilitychange', () => { if (useFile && fileEl) { if (document.hidden) { try { fileEl.pause(); } catch (_) {} } else if (playing) { try { fileEl.play(); } catch (_) {} } } else if (ctx) { if (document.hidden && ctx.state === 'running') ctx.suspend().catch(() => {}); else if (playing && ctx.state === 'suspended') ctx.resume().catch(() => {}); } }); render(); }
+    let kicked = false;
+    function bind() { probe(); const b = $('btn-music'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      const kick = () => { if (kicked || playing) return; kicked = true; unlock(); start(); render(); };
+      ['pointerdown', 'touchend', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, kick, { once: true, passive: true })); document.addEventListener('visibilitychange', () => { if (useFile && fileEl) { if (document.hidden) { try { fileEl.pause(); } catch (_) {} } else if (playing) { try { fileEl.play(); } catch (_) {} } } else if (ctx) { if (document.hidden && ctx.state === 'running') ctx.suspend().catch(() => {}); else if (playing && ctx.state === 'suspended') ctx.resume().catch(() => {}); } }); render(); }
     return { bind, unlock, start, celebrate, render, get playing() { return playing; } };
   })();
 
