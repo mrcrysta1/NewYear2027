@@ -25,26 +25,43 @@
 
   <main class="create-wrap">
     <p class="eyebrow">Pass the magic on</p>
-    <h1 class="title-serif">Send this surprise to<br/>someone you love</h1>
-    <p class="create-sub">Type their name, add yours, and share the link. They'll open a gift made just for them. 💝</p>
+    <h1 class="title-serif">Make a surprise link</h1>
+    <p class="create-sub">Every link opens a gift that greets them by name. It's always signed by you, <strong>Ali Hassan</strong>.</p>
 
-    <form class="share-form" onsubmit="return false">
-      <label class="field">
-        <span>Their name</span>
-        <input id="share-name" type="text" maxlength="40" placeholder="e.g. Ayesha" autocomplete="off" autofocus />
-      </label>
-      <label class="field">
-        <span>From</span>
-        <input id="share-from" type="text" maxlength="40" placeholder="Your name" autocomplete="off" />
-      </label>
-      <p id="share-link" class="share-link"></p>
-      <div class="share-actions">
-        <button id="btn-whatsapp" class="btn btn-wa" type="button">💬 Send on WhatsApp</button>
-        <button id="btn-copy" class="btn btn-ghost" type="button">🔗 Copy link</button>
-        <button id="btn-share-native" class="btn btn-ghost" type="button" hidden>📤 Share</button>
-        <a id="btn-preview" class="btn btn-primary" href="./">👀 Preview their surprise</a>
+    <div class="create-tabs" role="tablist" aria-label="Link mode">
+      <button id="tab-one" class="ctab is-active" type="button" role="tab" aria-selected="true">One person</button>
+      <button id="tab-many" class="ctab" type="button" role="tab" aria-selected="false">Many at once</button>
+    </div>
+
+    <!-- Single -->
+    <section id="panel-one" class="panel" role="tabpanel">
+      <form class="share-form" onsubmit="return false">
+        <label class="field">
+          <span>Their name</span>
+          <input id="share-name" type="text" maxlength="40" placeholder="e.g. Ayesha" autocomplete="off" />
+        </label>
+        <p id="share-link" class="share-link"></p>
+        <div class="share-actions">
+          <button id="btn-whatsapp" class="btn btn-wa" type="button">💬 Send on WhatsApp</button>
+          <button id="btn-copy" class="btn btn-ghost" type="button">🔗 Copy link</button>
+          <button id="btn-share-native" class="btn btn-ghost" type="button" hidden>📤 Share</button>
+          <a id="btn-preview" class="btn btn-primary" href="./">👀 Preview their surprise</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Batch -->
+    <section id="panel-many" class="panel" role="tabpanel" hidden>
+      <div class="share-form">
+        <label class="field">
+          <span>One name per line</span>
+          <textarea id="batch-names" class="name-area" rows="5" placeholder="Ayesha&#10;Sara&#10;Fatima"></textarea>
+        </label>
+        <button id="btn-generate" class="btn btn-primary" type="button">✨ Generate links</button>
+        <button id="btn-copy-all" class="btn btn-ghost" type="button" hidden>🔗 Copy all links</button>
+        <div id="batch-out" class="batch-out" aria-live="polite"></div>
       </div>
-    </form>
+    </section>
 
     <footer class="credit">
       <p class="credit-small">Crafted with 💖 by Ali Hassan · Mr.Crystal</p>

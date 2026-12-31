@@ -39,6 +39,7 @@
     scene: 0,
     to: DEFAULT_TO,
     from: DEFAULT_FROM,
+    hasName: false,
     opened: false,       // gift opened?
     is2027: false,       // countdown reached
     megaFired: false,    // megaBurst already shown
@@ -52,14 +53,22 @@
     const v = (value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     return v || fallback;
   }
+  function applyName(name) {
+    state.to = clean(name, DEFAULT_TO);
+    setText($('greet-name'), `Dear ${state.to},`);
+    document.title = `A New Year surprise for ${state.to} 🎁`;
+  }
   function personalize() {
     let params;
     try { params = new URLSearchParams(location.search); } catch (_) { params = new URLSearchParams(); }
-    state.to = clean(params.get('to'), DEFAULT_TO);
-    state.from = clean(params.get('from'), DEFAULT_FROM);
-    setText($('greet-name'), `Dear ${state.to},`);
+    const toParam = clean(params.get('to'), '');
+    state.hasName = !!toParam;                 // did the link already carry a name?
+    state.from = DEFAULT_FROM;                 // 'from' is fixed — always Ali Hassan, never from the URL
     document.querySelectorAll('[data-from]').forEach((el) => { el.textContent = state.from; });
-    document.title = `A New Year surprise for ${state.to} 🎁`;
+    applyName(toParam || DEFAULT_TO);
+    // Quick name step: only ask when the link has no name baked in
+    const ask = $('name-ask');
+    if (ask) ask.hidden = state.hasName;
   }
 
   /* =====================================================
@@ -145,6 +154,11 @@
      ===================================================== */
   function openGift() {
     if (state.opened) return;
+    // If the visitor typed their own name (unpersonalised link), use it now.
+    if (!state.hasName) {
+      const input = $('visitor-name');
+      if (input && input.value.trim()) applyName(input.value);
+    }
     state.opened = true;
     const box = $('gift-box');
     if (box) {
@@ -171,6 +185,11 @@
     if (scene) scene.addEventListener('click', onTap);
     else if (box) box.addEventListener('click', onTap);
     if (box) box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') onTap(e); });
+    // Typing a name must not open the gift; Enter in the field opens it.
+    const ask = $('name-ask');
+    if (ask) ask.addEventListener('click', (e) => e.stopPropagation());
+    const input = $('visitor-name');
+    if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openGift(); } });
   }
 
   /* =====================================================

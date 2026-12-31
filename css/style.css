@@ -576,3 +576,51 @@ html.is-loaded .create-wrap { opacity: 1; transform: none; }
 @supports (padding: max(0px)) {
   .topbar { padding-left: max(16px, var(--safe-l, 16px)); padding-right: max(16px, var(--safe-r, 16px)); }
 }
+
+/* ============================================================
+   v4 · Quick-name step + creator tabs + batch links
+   ============================================================ */
+
+/* Recipient: "what should I call you?" on the gift scene */
+.name-ask { margin: 18px auto 0; width: min(340px, 86vw); display: grid; gap: 8px; }
+.name-ask-label { font-size: 13px; letter-spacing: .04em; color: var(--blush); }
+.name-input {
+  width: 100%; min-height: 50px; padding: 0 18px; border-radius: 14px; text-align: center;
+  border: 1px solid var(--glass-border); background: rgba(255,255,255,.08); color: var(--ink);
+  font-size: 16px; outline: none; user-select: text; transition: border-color .3s, box-shadow .3s;
+}
+.name-input::placeholder { color: rgba(255,247,250,.45); }
+.name-input:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(255,92,138,.25); }
+
+/* Creator: segmented tabs */
+.create-tabs {
+  display: inline-flex; gap: 4px; margin: 16px 0 4px; padding: 4px;
+  border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--glass-border);
+}
+.ctab {
+  min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 14px; font-weight: 500; transition: color .3s, background .3s;
+}
+.ctab.is-active { color: #2b0b1a; background: linear-gradient(135deg, #fff1b8, var(--gold) 50%, #ffb2c8); }
+.panel { width: 100%; max-width: 420px; }
+.panel[hidden] { display: none; }
+
+/* Batch textarea + output */
+.name-area {
+  width: 100%; min-height: 120px; padding: 12px 14px; border-radius: 14px; resize: vertical;
+  border: 1px solid var(--glass-border); background: rgba(255,255,255,.07); color: var(--ink);
+  font: inherit; line-height: 1.7; outline: none; user-select: text;
+}
+.name-area:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(255,92,138,.25); }
+.batch-out { display: grid; gap: 10px; margin-top: 6px; }
+.batch-empty { margin: 6px 0; font-size: 13px; color: var(--muted); }
+.batch-row {
+  display: grid; gap: 10px; padding: 14px; border-radius: 16px; text-align: left;
+  background: var(--glass); border: 1px solid var(--glass-border);
+}
+.batch-head { display: grid; gap: 3px; }
+.batch-name { font-family: var(--font-serif); font-style: italic; font-size: 17px; color: var(--blush); }
+.batch-url { font-size: 11px; color: var(--muted); word-break: break-all; user-select: text; }
+.batch-acts { display: flex; gap: 8px; }
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: 13px; flex: 1; }
+#btn-copy-all { margin-top: 2px; }

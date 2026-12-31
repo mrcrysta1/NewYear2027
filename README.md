@@ -10,7 +10,7 @@ A romantic, joyful, mobile-first New Year greeting experience. Open the gift, wa
 - Shimmering "Happy New Year 2027" reveal with typewriter wishes
 - 12 swipeable glass wish cards
 - Live countdown to 2027 with a mega-burst at midnight
-- Personalised links: `?to=Name&from=Sender`
+- Personalised links: `?to=Name` (sender is always Ali Hassan). Visitors with no name are asked their name on arrival.
 - Separate creator page (`create.html`) with WhatsApp share, copy link, native share, preview
 - Dreamy Web Audio soundtrack (chord pad + bell melody, no audio files) that starts when the gift opens, haptics
 - Fully responsive, safe-area aware, respects reduced-motion
@@ -22,7 +22,7 @@ Recipients never see a form. Create links on the private creator page:
 
 It produces links like:
 ```
-https://mrcrysta1.github.io/NewYear2027/?to=Ayesha&from=Ali
+https://mrcrysta1.github.io/NewYear2027/?to=Ayesha
 ```
 
 ## 🛠 Stack
