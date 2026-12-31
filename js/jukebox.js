@@ -10,7 +10,7 @@
   const n2f = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const PENTA = [57, 60, 62, 64, 67, 69, 72, 74, 76];
 
-  function probe() { try { const a = new Audio(); a.preload = 'auto'; a.loop = true; a.volume = 0; a.addEventListener('canplaythrough', () => { fileEl = a; useFile = true; }, { once: true }); a.addEventListener('error', () => { useFile = false; }); a.src = 'assets/garden.mp4'; } catch (_) {} }
+  function probe() { try { fileEl = new Audio(); fileEl.preload = 'auto'; fileEl.loop = true; fileEl.volume = 0; useFile = true; fileEl.addEventListener('error', () => {}); fileEl.src = 'assets/garden.mp4'; } catch (_) {} }
   function unlock() { if (!AC) return null; try { if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); } catch (_) { ctx = null; } return ctx; }
   function fade(to, ms, then) { if (!fileEl) { if (then) then(); return; } clearInterval(ramp); const from = fileEl.volume, st = Math.max(1, Math.round(ms / 40)); let i = 0; ramp = setInterval(() => { i++; try { fileEl.volume = Math.max(0, Math.min(1, from + (to - from) * (i / st))); } catch (_) {} if (i >= st) { clearInterval(ramp); if (then) then(); } }, 40); }
 
@@ -24,9 +24,9 @@
     timer = setTimeout(note, 400);
   }
   function stopSynth() { if (!ctx || !master) return; clearTimeout(timer); const t = ctx.currentTime, m = master, list = nodes; m.gain.cancelScheduledValues(t); m.gain.setValueAtTime(Math.max(m.gain.value, 0.0001), t); m.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); setTimeout(() => { list.forEach((n) => { try { if (n.stop) n.stop(); n.disconnect(); } catch (_) {} }); try { m.disconnect(); } catch (_) {} }, 700); master = null; nodes = []; }
-  function start() { if (playing) return; playing = true; if (useFile && fileEl) { try { fileEl.volume = 0; const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} fade(1.0, 300); } else startSynth(); render(); }
+  function start() { if (playing) return; playing = true; if (!fileEl) probe(); if (fileEl) { try { fileEl.volume = 0; const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} fade(1.0, 300); } render(); }
   function stop() { if (!playing) return; playing = false; if (useFile && fileEl) fade(0, 500, () => { try { fileEl.pause(); } catch (_) {} }); else stopSynth(); render(); }
-  function celebrate() { if (!unlock()) return; const now = ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = n2f(m); const g = ctx.createGain(); const s = now + i * 0.08; g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.25, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 1.6); o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + 1.7); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (_) {} }; }); if (!playing) start(); }
+  function celebrate() { if (!playing) start(); }
   function render() { const b = $('btn-music'); if (!b) return; b.setAttribute('aria-pressed', playing ? 'true' : 'false'); b.textContent = playing ? '🔊 Music on' : '🎵 Music'; }
   function toggle() { if (playing) stop(); else { unlock(); start(); } }
   let kicked = false;

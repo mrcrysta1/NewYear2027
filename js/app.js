@@ -286,11 +286,10 @@
     const MUSIC_FILE = 'assets/garden.mp4';
     function probeFile() {
       try {
-        const a = new Audio();
-        a.preload = 'auto'; a.loop = true; a.volume = 0;
-        a.addEventListener('canplaythrough', () => { fileEl = a; useFile = true; }, { once: true });
-        a.addEventListener('error', () => { useFile = false; fileEl = null; });
-        a.src = MUSIC_FILE;
+        fileEl = new Audio();
+        fileEl.preload = 'auto'; fileEl.loop = true; fileEl.volume = 0; useFile = true;
+        fileEl.addEventListener('error', () => {});
+        fileEl.src = MUSIC_FILE;
       } catch (_) { useFile = false; }
     }
     function fadeFile(to, ms, then) {
@@ -306,12 +305,12 @@
     function startFile() {
       if (!fileEl) return;
       try { fileEl.volume = 0; const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { /* ignore */ }
-      fadeFile(0.8, 600);
+      fadeFile(1.0, 400);
     }
     function stopFile() { fadeFile(0, 500, () => { try { fileEl.pause(); } catch (_) { /* ignore */ } }); }
 
     // Route to the file when present, otherwise the built-in synth
-    function start() { if (useFile) { playing = true; startFile(); } else startSynth(); }
+    function start() { playing = true; if (!fileEl) probeFile(); startFile(); }
     function stop() { if (useFile) { playing = false; stopFile(); } else stopSynth(); }
 
     function startSynth() {
