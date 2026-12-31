@@ -10,7 +10,7 @@
   const n2f = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const PENTA = [57, 60, 62, 64, 67, 69, 72, 74, 76];
 
-  function probe() { try { const a = new Audio(); a.preload = 'auto'; a.loop = true; a.volume = 0; a.addEventListener('canplaythrough', () => { fileEl = a; useFile = true; }, { once: true }); a.addEventListener('error', () => { useFile = false; }); a.src = 'assets/song.mp3'; } catch (_) {} }
+  function probe() { try { const a = new Audio(); a.preload = 'auto'; a.loop = true; a.volume = 0; a.addEventListener('canplaythrough', () => { fileEl = a; useFile = true; }, { once: true }); a.addEventListener('error', () => { useFile = false; }); a.src = 'assets/garden.mp4'; } catch (_) {} }
   function unlock() { if (!AC) return null; try { if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); } catch (_) { ctx = null; } return ctx; }
   function fade(to, ms, then) { if (!fileEl) { if (then) then(); return; } clearInterval(ramp); const from = fileEl.volume, st = Math.max(1, Math.round(ms / 40)); let i = 0; ramp = setInterval(() => { i++; try { fileEl.volume = Math.max(0, Math.min(1, from + (to - from) * (i / st))); } catch (_) {} if (i >= st) { clearInterval(ramp); if (then) then(); } }, 40); }
 

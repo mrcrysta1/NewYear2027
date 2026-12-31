@@ -283,7 +283,7 @@
     const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 
     // ---- optional external song file: drop a track at MUSIC_FILE and it plays instead of the synth ----
-    const MUSIC_FILE = 'assets/song.mp3';
+    const MUSIC_FILE = 'assets/garden.mp4';
     function probeFile() {
       try {
         const a = new Audio();
