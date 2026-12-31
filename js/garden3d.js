@@ -7,11 +7,18 @@
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
+  function dragScroll(el) {
+    if (!el) return; let down = false, sx = 0, sl = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; down = true; sx = e.clientX; sl = el.scrollLeft; el.style.cursor = 'grabbing'; });
+    el.addEventListener('pointermove', (e) => { if (!down) return; el.scrollLeft = sl - (e.clientX - sx); });
+    const up = () => { down = false; el.style.cursor = 'grab'; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
+  }
 
   // names from URL
-  let A = 'Ali', B = 'Friend';
+  let A = 'Ali', B = 'Aleena';
   const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = titleCase(clean(p.get('a'), 'Ali')); B = titleCase(clean(p.get('b') || p.get('to'), 'Friend')); })();
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = titleCase(clean(p.get('a'), 'Ali')); B = titleCase(clean(p.get('b') || p.get('to'), 'Aleena')); })();
   const PHOTOS = [1, 2, 3, 4, 6, 8].map((n) => `assets/g${n}.jpg`);
   const CAPTIONS = [
     'Walk with me. I promise not to push you in the flowers. 😏',
@@ -49,7 +56,7 @@
       const track = document.createElement('div'); track.className = 'frames-track';
       const row = document.createElement('div'); row.className = 'frames-row';
       const make = () => bank.forEach((nn, k) => { const po = document.createElement('div'); po.className = 'polaroid'; po.style.setProperty('--r', (k % 2 ? 4 : -4) + 'deg'); po.innerHTML = `<div class="po-photo" style="background-image:url('assets/g${nn}.jpg')"></div><span class="po-cap">${FRAME_CAPS[k % FRAME_CAPS.length]}</span>`; row.appendChild(po); });
-      make(); make(); track.appendChild(row); fw.appendChild(track);
+      make(); track.appendChild(row); fw.appendChild(track); dragScroll(track);
     }
   }
 
@@ -406,7 +413,7 @@
     const s = $('g3-start'); if (s) s.addEventListener('click', startWalk);
     const r = $('g3-replay'); if (r) r.addEventListener('click', replay);
     const gc = $('g3-collage'); if (gc) gc.addEventListener('click', () => { if (state === 'gallery1') { state = 'gallery2'; overlay('g3-collage', false); overlay('g3-frames', true); } });
-    const gfr = $('g3-frames'); if (gfr) gfr.addEventListener('click', () => { if (state === 'gallery2') { overlay('g3-frames', false); startCountdown(); } });
+    const gfrCont = document.querySelector('#g3-frames .g3-cont'); if (gfrCont) gfrCont.addEventListener('click', () => { if (state === 'gallery2') { overlay('g3-frames', false); startCountdown(); } });
     document.documentElement.classList.add('is-loaded');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

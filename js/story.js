@@ -8,11 +8,18 @@
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
+  function dragScroll(el) {
+    if (!el) return; let down = false, sx = 0, sl = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; down = true; sx = e.clientX; sl = el.scrollLeft; el.style.cursor = 'grabbing'; });
+    el.addEventListener('pointermove', (e) => { if (!down) return; el.scrollLeft = sl - (e.clientX - sx); });
+    const up = () => { down = false; el.style.cursor = 'grab'; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
+  }
   const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 
-  let TO = 'Friend';
+  let TO = 'Aleena';
   const FROM = 'Ali';
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = titleCase(clean(p.get('to') || p.get('b') || p.get('name'), 'Friend')); })();
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = titleCase(clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena')); })();
 
   const N_PHOTOS = 18;
   const PHOTO = (n) => `assets/g${((n - 1) % N_PHOTOS) + 1}.jpg`;
@@ -20,7 +27,7 @@
   // Loving + funny best-friend quotes (my own).
   const QUOTES_LOVE = [
     'Some people look their whole life for a friend like you. I got lucky early. 💛',
-    'You are the sister the world forgot to give me.',
+    "You're the best friend the world accidentally got right. 💛",
     'Every memory worth keeping somehow has you in it.',
     'Distance means nothing when someone means everything. 🌙'
   ];
@@ -86,8 +93,8 @@
       po.innerHTML = `<div class="po-photo" style="background-image:url('${PHOTO(n)}')"></div><span class="po-cap">${['us 💛', 'bestie', 'core memory', '✨', 'forever', 'my fav'][k % 6]}</span>`;
       row.appendChild(po);
     });
-    make(); make();                               // duplicate for seamless marquee
-    const track = document.createElement('div'); track.className = 'frames-track'; track.appendChild(row);
+    make(); make();
+    const track = document.createElement('div'); track.className = 'frames-track'; track.appendChild(row); dragScroll(track);
     return track;
   }
 
@@ -122,6 +129,10 @@
     els.forEach((el, k) => el.classList.toggle('is-active', k === i));
     setBars(); clearTimeout(timer);
     const s = data[i];
+    const nx = document.getElementById('story-next'), pv = document.getElementById('story-prev');
+    const navOff = (s.type === 'frames');   // let finger-swipe reach the slider on frames slides
+    if (nx) nx.style.pointerEvents = navOff ? 'none' : '';
+    if (pv) pv.style.pointerEvents = navOff ? 'none' : '';
     if (s.type === 'count') runCountdown();
     if (s.type === 'heart' || s.type === 'collage') fx('startHearts');
     if (s.type === 'finale') { fx('startFireworks', 2.2); fx('startHearts'); fx('megaBurst'); if (window.Jukebox) window.Jukebox.celebrate(); try { if (navigator.vibrate) navigator.vibrate([40, 60, 120]); } catch (_) {} }
