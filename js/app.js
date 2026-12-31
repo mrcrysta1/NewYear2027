@@ -392,7 +392,16 @@
   /* =====================================================
      8. Init
      ===================================================== */
+  // Robust mobile viewport height: dvh is good, but some in-app browsers (WhatsApp/
+  // Instagram webviews) report it late, so we also set a --app-h pixel fallback.
+  function setViewportVar() {
+    try { document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px'); } catch (_) { /* ignore */ }
+  }
+
   function init() {
+    setViewportVar();
+    addEventListener('resize', setViewportVar, { passive: true });
+    addEventListener('orientationchange', () => setTimeout(setViewportVar, 250), { passive: true });
     scenes = SCENE_IDS.map($).filter(Boolean);
     personalize();
     buildDots();

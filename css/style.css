@@ -483,3 +483,96 @@ html.is-loaded .create-wrap { opacity: 1; transform: none; }
   .btn:hover { transform: translateY(-2px); }
   .dot:hover { background: rgba(255,255,255,.6); }
 }
+
+/* ============================================================
+   v3 · App-like responsive layer (overrides earlier rules)
+   Mobile-first, safe-area aware, no clipping on any phone.
+   ============================================================ */
+
+/* True viewport height with JS fallback for in-app webviews */
+:root { --app-h: 100dvh; }
+
+.stage {
+  height: 100dvh;
+  height: var(--app-h);
+}
+
+/* Scenes: vertically centred, but scroll gracefully if content is tall
+   (small phones, large fonts, landscape) instead of being clipped. */
+.scene {
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-top: max(84px, calc(16vh + var(--safe-t)));
+  padding-bottom: calc(132px + var(--safe-b));
+  gap: 2px;
+  scrollbar-width: none;
+}
+.scene::-webkit-scrollbar { display: none; }
+/* Keep a centred feel on roomy screens */
+@media (min-height: 760px) {
+  .scene { justify-content: center; padding-top: calc(72px + var(--safe-t)); }
+}
+
+/* Fluid type that never gets cramped or oversized on phones */
+.title-script { font-size: clamp(46px, 13vw, 92px); line-height: 1.04; }
+.title-serif  { font-size: clamp(25px, 6.6vw, 40px); }
+.year         { font-size: clamp(60px, 19vw, 116px); }
+.greet        { font-size: clamp(19px, 5.2vw, 27px); }
+.typewriter-wrap { font-size: clamp(16px, 4.6vw, 20px); max-width: 32ch; }
+
+/* Comfortable, thumb-friendly controls */
+.chip { min-height: 44px; }
+.btn  { min-height: 52px; }
+#btn-next { min-width: min(260px, 72vw); }
+
+/* Nav bar reads like an app tab bar: frosted, pinned, always reachable */
+.nav {
+  gap: 12px;
+  padding-top: 14px;
+  background: linear-gradient(to top, rgba(11,6,32,.72), rgba(11,6,32,0));
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+
+/* Gift: scale to the viewport, never overflow the width */
+.gift { --w: clamp(190px, min(62vw, 42vh), 300px); }
+
+/* Wish cards: full-bleed horizontal carousel that snaps cleanly */
+.cards {
+  gap: 14px;
+  padding-left: max(18px, calc(50vw - 160px));
+  padding-right: max(18px, calc(50vw - 160px));
+  scroll-padding: 0 18px;
+}
+.wish-card { flex-basis: min(320px, 80vw); }
+
+/* Countdown always fits one row on any width */
+.countdown {
+  grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 420px);
+  gap: clamp(7px, 2.2vw, 12px);
+}
+.cd-cell { padding: clamp(10px, 3vw, 16px) 4px clamp(8px, 2.4vw, 12px); }
+
+/* Landscape phones: tighten vertical rhythm so nothing is cut off */
+@media (max-height: 520px) and (orientation: landscape) {
+  .scene { padding-top: calc(60px + var(--safe-t)); }
+  .gift { --w: clamp(120px, 34vh, 170px); }
+  .year { font-size: clamp(44px, 14vh, 80px); margin-bottom: 6px; }
+  .title-script { font-size: clamp(40px, 12vh, 72px); }
+  .hint-small, .swipe-hint { display: none; }
+}
+
+/* Very small phones (iPhone SE and below) */
+@media (max-width: 360px) {
+  .brand { font-size: 12px; }
+  .chip { padding: 0 12px; font-size: 12px; }
+  .wish-card { flex-basis: 84vw; padding: 22px 18px; }
+  .cd-num { font-size: clamp(24px, 9vw, 34px); }
+}
+
+/* Honour the notch/home-indicator everywhere */
+@supports (padding: max(0px)) {
+  .topbar { padding-left: max(16px, var(--safe-l, 16px)); padding-right: max(16px, var(--safe-r, 16px)); }
+}
