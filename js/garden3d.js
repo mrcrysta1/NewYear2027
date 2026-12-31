@@ -9,10 +9,10 @@
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
 
   // names from URL
-  let A = 'Ali', B = 'Aleena';
+  let A = 'Ali', B = 'Friend';
   const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = titleCase(clean(p.get('a'), 'Ali')); B = titleCase(clean(p.get('b') || p.get('to'), 'Aleena')); })();
-  const PHOTOS = [1, 2, 3, 4, 6, 8].map((n) => `assets/aleena-${n}.jpg`);
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = titleCase(clean(p.get('a'), 'Ali')); B = titleCase(clean(p.get('b') || p.get('to'), 'Friend')); })();
+  const PHOTOS = [1, 2, 3, 4, 6, 8].map((n) => `assets/g${n}.jpg`);
   const CAPTIONS = [
     'Walk with me. I promise not to push you in the flowers. 😏',
     'I grew this whole garden with snacks and memes. 🍟',
@@ -38,7 +38,7 @@
     if (cw) {
       const col = document.createElement('div'); col.className = 'collage';
       const pts = heartPoints(20); pts.sort((a, b) => b.v - a.v);
-      pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; const src = pt.u < 0 ? 'assets/ali.jpeg' : ('assets/aleena-' + ((idx % 18) + 1) + '.jpg'); t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("${src}")`; col.appendChild(t); });
+      pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; const src = 'assets/g' + ((idx % 18) + 1) + '.jpg'; t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("${src}")`; col.appendChild(t); });
       const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = COLLAGE_QUOTE;
       cw.appendChild(col); cw.appendChild(q);
     }
@@ -48,7 +48,7 @@
       const bank = [1, 6, 3, 9, 13, 8, 2, 12, 5, 17];
       const track = document.createElement('div'); track.className = 'frames-track';
       const row = document.createElement('div'); row.className = 'frames-row';
-      const make = () => bank.forEach((nn, k) => { const po = document.createElement('div'); po.className = 'polaroid'; po.style.setProperty('--r', (k % 2 ? 4 : -4) + 'deg'); po.innerHTML = `<div class="po-photo" style="background-image:url('assets/aleena-${nn}.jpg')"></div><span class="po-cap">${FRAME_CAPS[k % FRAME_CAPS.length]}</span>`; row.appendChild(po); });
+      const make = () => bank.forEach((nn, k) => { const po = document.createElement('div'); po.className = 'polaroid'; po.style.setProperty('--r', (k % 2 ? 4 : -4) + 'deg'); po.innerHTML = `<div class="po-photo" style="background-image:url('assets/g${nn}.jpg')"></div><span class="po-cap">${FRAME_CAPS[k % FRAME_CAPS.length]}</span>`; row.appendChild(po); });
       make(); make(); track.appendChild(row); fw.appendChild(track);
     }
   }
@@ -257,7 +257,7 @@
     }
     const lampZ = [10, 4, -2, -8, -14];
     lampZ.forEach((z, i) => { scene.add(lampPost(-2.4, z)); scene.add(lampPost(2.4, z)); if (i < lampZ.length - 1) { scene.add(stringLights(-2.4, z, -2.4, lampZ[i + 1], 3)); scene.add(stringLights(2.4, z, 2.4, lampZ[i + 1], 3)); } });
-    const frameSrc = ['assets/ali.jpeg', 'assets/aleena-1.jpg', 'assets/aleena-6.jpg', 'assets/aleena-3.jpg', 'assets/aleena-9.jpg', 'assets/aleena-13.jpg', 'assets/aleena-8.jpg', 'assets/aleena-16.jpg'];
+    const frameSrc = ['assets/ali.jpeg', 'assets/g1.jpg', 'assets/g6.jpg', 'assets/g3.jpg', 'assets/g9.jpg', 'assets/g13.jpg', 'assets/g8.jpg', 'assets/g16.jpg'];
     const frameLbl = ['us 🤝', 'chai break ☕', 'the trip ✈️', 'that laugh 😂', 'core memory ✨', 'bestie 💛', 'iconic', 'golden hour'];
     const frameZ = [11, 7, 3, -1, -5, -9, -12, -15];
     frameZ.forEach((z, i) => { const left = i % 2 === 0; photoFrame(left ? -3.1 : 3.1, z, frameSrc[i % frameSrc.length], left ? 1 : -1, frameLbl[i % frameLbl.length]); });

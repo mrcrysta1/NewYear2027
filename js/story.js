@@ -10,12 +10,12 @@
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
   const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 
-  let TO = 'Aleena';
+  let TO = 'Friend';
   const FROM = 'Ali';
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = titleCase(clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena')); })();
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = titleCase(clean(p.get('to') || p.get('b') || p.get('name'), 'Friend')); })();
 
   const N_PHOTOS = 18;
-  const PHOTO = (n) => `assets/aleena-${((n - 1) % N_PHOTOS) + 1}.jpg`;
+  const PHOTO = (n) => `assets/g${((n - 1) % N_PHOTOS) + 1}.jpg`;
 
   // Loving + funny best-friend quotes (my own).
   const QUOTES_LOVE = [
@@ -27,7 +27,7 @@
   const QUOTES_FUN = [
     "We'll be the troublemakers in the nursing home one day. 😎",
     "Best friend: the one who laughs at your dumb jokes louder than you do. 😂",
-    "If lost, please return to Aleena — she keeps the other half of my brain. 🧠",
+    "If lost, please return to your bestie — she keeps the other half of my brain. 🧠",
     "Thanks for replying 'same' every time I say I'm hungry at 2am. 🍟"
   ];
 

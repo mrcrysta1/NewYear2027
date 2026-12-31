@@ -13,11 +13,11 @@
   let names = { a: 'Ananya', b: 'Arjun' };
   // Each star in the galaxy holds a dated memory with a short story.
   const MEMORIES = [
-    { title: 'The first hello', date: 'June 2019', story: 'A rainy evening, one borrowed umbrella, and a conversation that never really ended.', photo: 'assets/aleena-1.jpg' },
-    { title: 'Our song', date: 'Oct 2020', story: 'You played it once and it has belonged to us ever since. 🎧', photo: 'assets/aleena-5.jpg' },
-    { title: 'That trip', date: 'Aug 2021', story: 'We got completely lost and somehow it became the best day of the year.', photo: 'assets/aleena-3.jpg' },
-    { title: 'Little mornings', date: 'every day', story: 'Coffee, your sleepy voice, and nowhere else I would rather be. ☕', photo: 'assets/aleena-2.jpg' },
-    { title: 'You believed in me', date: 'Mar 2023', story: 'When I could not see it, you held the picture of who I could become.', photo: 'assets/aleena-4.jpg' },
+    { title: 'The first hello', date: 'June 2019', story: 'A rainy evening, one borrowed umbrella, and a conversation that never really ended.', photo: 'assets/g1.jpg' },
+    { title: 'Our song', date: 'Oct 2020', story: 'You played it once and it has belonged to us ever since. 🎧', photo: 'assets/g5.jpg' },
+    { title: 'That trip', date: 'Aug 2021', story: 'We got completely lost and somehow it became the best day of the year.', photo: 'assets/g3.jpg' },
+    { title: 'Little mornings', date: 'every day', story: 'Coffee, your sleepy voice, and nowhere else I would rather be. ☕', photo: 'assets/g2.jpg' },
+    { title: 'You believed in me', date: 'Mar 2023', story: 'When I could not see it, you held the picture of who I could become.', photo: 'assets/g4.jpg' },
     { title: 'Right now', date: '2027', story: 'A thousand stars, and you still outshine every single one. ✨' }
   ];
 
