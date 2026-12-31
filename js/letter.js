@@ -2,6 +2,7 @@
    Tap the envelope -> seal pops, flap opens, the wish types out. */
 (function () {
   'use strict';
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
@@ -13,7 +14,7 @@
 
   function personalize() {
     let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); }
-    to = clean(p.get('to') || p.get('b'), 'You');
+    to = titleCase(clean(p.get('to') || p.get('b'), 'You'));
     const g = $('greet'); if (g) g.textContent = `Dear ${to},`;
     document.title = `A New Year letter for ${to} 💌`;
     document.querySelectorAll('[data-from]').forEach((el) => { el.textContent = 'Ali Hassan'; });

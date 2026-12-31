@@ -2,6 +2,7 @@
    Tap the heart: bursts hearts and reveals a new reason each time. */
 (function () {
   'use strict';
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
@@ -20,8 +21,8 @@
 
   function personalize() {
     let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); }
-    const a = clean(p.get('a'), 'Ali Hassan');
-    const b = clean(p.get('b') || p.get('to'), 'You');
+    const a = titleCase(clean(p.get('a'), 'Ali Hassan'));
+    const b = titleCase(clean(p.get('b') || p.get('to'), 'You'));
     const n = $('fh-names'); if (n) n.textContent = `${a} & ${b}`;
     document.title = `For ${b} 💖`;
   }

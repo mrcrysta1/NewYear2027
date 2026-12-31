@@ -4,6 +4,7 @@
    -> explore a galaxy of dated memories -> "Forever?" with a runaway No button. */
 (function () {
   'use strict';
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
@@ -88,8 +89,8 @@
 
   function personalize() {
     let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); }
-    names.a = clean(p.get('a'), 'Ananya');
-    names.b = clean(p.get('b') || p.get('to'), 'Arjun');
+    names.a = titleCase(clean(p.get('a'), 'Ananya'));
+    names.b = titleCase(clean(p.get('b') || p.get('to'), 'Arjun'));
     const top = $('gx-name-top'); if (top) top.textContent = names.a;
     const bot = $('gx-name-bottom'); if (bot) bot.textContent = names.b;
     const fn = $('gx-forever-names'); if (fn) fn.textContent = `${names.a} & ${names.b}`;

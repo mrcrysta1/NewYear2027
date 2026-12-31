@@ -4,6 +4,7 @@
    and a New Year finale. Name comes from the URL (no input shown). */
 (function () {
   'use strict';
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
   const $ = (id) => document.getElementById(id);
   const clean = (v, fb) => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40); return s || fb; };
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
@@ -11,7 +12,7 @@
 
   let TO = 'Aleena';
   const FROM = 'Ali';
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena'); })();
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } TO = titleCase(clean(p.get('to') || p.get('b') || p.get('name'), 'Aleena')); })();
 
   const N_PHOTOS = 18;
   const PHOTO = (n) => `assets/aleena-${((n - 1) % N_PHOTOS) + 1}.jpg`;

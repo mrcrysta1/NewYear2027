@@ -6,6 +6,7 @@
    ============================================================ */
 (function () {
   'use strict';
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
 
   /* ---------- tiny helpers ---------- */
   const $ = (id) => document.getElementById(id);
@@ -56,7 +57,7 @@
     return v || fallback;
   }
   function applyName(name) {
-    state.to = clean(name, DEFAULT_TO);
+    state.to = titleCase(clean(name, DEFAULT_TO));
     setText($('greet-name'), `Dear ${state.to},`);
     document.title = `A New Year surprise for ${state.to} 🎁`;
   }

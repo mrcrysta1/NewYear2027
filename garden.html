@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Our Garden · New Year 2027 🎉</title>
-  <meta name="description" content="Walk through a 3D garden with your best friend and celebrate the new year together." />
+  <meta name="description" content="Walk through a 3D garden with your best friend, flip through your photos, and celebrate the new year together." />
   <meta name="theme-color" content="#0a0620" />
   <meta property="og:title" content="Our Garden · New Year 2027 🎉" />
-  <meta property="og:description" content="Two friends, one 3D garden, and a brand new year. Walk with me 🎆" />
+  <meta property="og:description" content="Two friends, one 3D garden, our photos, and a brand new year. 🎆" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body class="page-garden3d">
   <div id="gl" class="gl"></div>
@@ -38,6 +38,19 @@
 
   <p id="g3-caption" class="g3-caption" aria-live="polite"></p>
 
+  <!-- gallery 1: heart-shaped photo collage -->
+  <div id="g3-collage" class="g3-overlay g3-gallery">
+    <div id="g3-collage-wrap"></div>
+    <span class="g3-cont">tap to continue →</span>
+  </div>
+
+  <!-- gallery 2: moving polaroid frames -->
+  <div id="g3-frames" class="g3-overlay g3-gallery">
+    <p class="frames-quote" id="g3-frames-quote"></p>
+    <div id="g3-frames-wrap"></div>
+    <span class="g3-cont">tap to continue →</span>
+  </div>
+
   <div id="g3-count" class="g3-overlay g3-count"><span id="g3-321" class="count321"></span></div>
 
   <div id="g3-finale" class="g3-overlay g3-finale">
@@ -49,8 +62,8 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/effects.js?v=13" defer></script>
-  <script src="js/jukebox.js?v=13" defer></script>
-  <script src="js/garden3d.js?v=13" defer></script>
+  <script src="js/effects.js?v=14" defer></script>
+  <script src="js/jukebox.js?v=14" defer></script>
+  <script src="js/garden3d.js?v=14" defer></script>
 </body>
 </html>

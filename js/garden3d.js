@@ -10,7 +10,8 @@
 
   // names from URL
   let A = 'Ali', B = 'Aleena';
-  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = clean(p.get('a'), 'Ali'); B = clean(p.get('b') || p.get('to'), 'Aleena'); })();
+  const titleCase = (s) => String(s).split(' ').map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+  (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = titleCase(clean(p.get('a'), 'Ali')); B = titleCase(clean(p.get('b') || p.get('to'), 'Aleena')); })();
   const PHOTOS = [1, 2, 3, 4, 6, 8].map((n) => `assets/aleena-${n}.jpg`);
   const CAPTIONS = [
     'Walk with me. I promise not to push you in the flowers. 😏',
@@ -20,6 +21,37 @@
     'New year, same us. No plan, lots of fun. 🎉'
   ];
   let peeps = null, capIdx = -1, bars = [];
+  let galleryBuilt = false;
+  const COLLAGE_QUOTE = 'Because every picture has a story — and ours is the best one. 💛';
+  const FRAMES_QUOTE = "Proof we've been causing happy chaos together all year. 😄";
+  const FRAME_CAPS = ['us 💛', 'bestie', 'core memory', '✨', 'iconic', 'my fav'];
+
+  function heartPoints(count) {
+    const pts = []; let guard = 0;
+    while (pts.length < count && guard < count * 60) { guard++; const u = Math.random() * 2.6 - 1.3, v = Math.random() * 2.5 - 1.1; if (Math.pow(u * u + v * v - 1, 3) - u * u * v * v * v <= 0) pts.push({ u, v }); }
+    return pts;
+  }
+  function buildGalleries() {
+    if (galleryBuilt) return; galleryBuilt = true;
+    // heart collage
+    const cw = $('g3-collage-wrap');
+    if (cw) {
+      const col = document.createElement('div'); col.className = 'collage';
+      const pts = heartPoints(20); pts.sort((a, b) => b.v - a.v);
+      pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("assets/aleena-${(idx % 18) + 1}.jpg")`; col.appendChild(t); });
+      const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = COLLAGE_QUOTE;
+      cw.appendChild(col); cw.appendChild(q);
+    }
+    // moving polaroid frames
+    const fw = $('g3-frames-wrap'); const fq = $('g3-frames-quote'); if (fq) fq.textContent = FRAMES_QUOTE;
+    if (fw) {
+      const bank = [1, 6, 3, 9, 13, 8, 2, 12, 5, 17];
+      const track = document.createElement('div'); track.className = 'frames-track';
+      const row = document.createElement('div'); row.className = 'frames-row';
+      const make = () => bank.forEach((nn, k) => { const po = document.createElement('div'); po.className = 'polaroid'; po.style.setProperty('--r', (k % 2 ? 4 : -4) + 'deg'); po.innerHTML = `<div class="po-photo" style="background-image:url('assets/aleena-${nn}.jpg')"></div><span class="po-cap">${FRAME_CAPS[k % FRAME_CAPS.length]}</span>`; row.appendChild(po); });
+      make(); make(); track.appendChild(row); fw.appendChild(track);
+    }
+  }
 
   function setNames() {
     const label = `${A} & ${B}`;
@@ -270,7 +302,7 @@
       for (let k = 0; k < bars.length; k++) bars[k].style.width = Math.max(0, Math.min(1, p * 5 - k)) * 100 + '%';
       const ci = Math.min(CAPTIONS.length - 1, Math.floor(p * CAPTIONS.length));
       if (ci !== capIdx) { capIdx = ci; setCaption(ci); }
-      if (p >= 1) { startCountdown(); }
+      if (p >= 1) { startGallery(); }
     }
     // look direction
     const ly = yaw + dragYaw, lp = pitch + dragPitch;
@@ -287,6 +319,12 @@
     if (state !== 'intro') return; state = 'walking'; walkT = 0;
     overlay('g3-intro', false);
     if (window.Jukebox) { window.Jukebox.unlock(); window.Jukebox.start(); }
+  }
+  function startGallery() {
+    if (state !== 'walking') return; state = 'gallery1';
+    buildGalleries();
+    const cap = $('g3-caption'); if (cap) cap.classList.remove('show');
+    overlay('g3-collage', true); fx('startHearts');
   }
   function startCountdown() {
     if (state !== 'walking') return; state = 'countdown';
@@ -317,7 +355,7 @@
     overlay('g3-finale', true);
   }
   function replay() {
-    overlay('g3-finale', false);
+    overlay('g3-finale', false); overlay('g3-collage', false); overlay('g3-frames', false);
     scene.background = gradTexture([[0, '#0a0620'], [0.55, '#2a0f4a'], [1, '#5a1b5e']]);
     scene.fog.color.set(0x2a0f3e);
     if (bigYear) bigYear.visible = false; if (scene._yr) scene._yr.visible = true;
@@ -334,6 +372,8 @@
     try { build(); } catch (e) { const load = $('g3-load'); if (load) load.textContent = 'Could not start the 3D garden on this device. 🌱'; return; }
     const s = $('g3-start'); if (s) s.addEventListener('click', startWalk);
     const r = $('g3-replay'); if (r) r.addEventListener('click', replay);
+    const gc = $('g3-collage'); if (gc) gc.addEventListener('click', () => { if (state === 'gallery1') { state = 'gallery2'; overlay('g3-collage', false); overlay('g3-frames', true); } });
+    const gfr = $('g3-frames'); if (gfr) gfr.addEventListener('click', () => { if (state === 'gallery2') { overlay('g3-frames', false); startCountdown(); } });
     document.documentElement.classList.add('is-loaded');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
