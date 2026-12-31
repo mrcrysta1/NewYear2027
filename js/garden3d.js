@@ -370,6 +370,9 @@
     setNames();
     if (window.Jukebox) window.Jukebox.bind();
     try { build(); } catch (e) { const load = $('g3-load'); if (load) load.textContent = 'Could not start the 3D garden on this device. 🌱'; return; }
+    // start the music on the very first touch anywhere, so it begins fast
+    const kickMusic = () => { try { if (window.Jukebox) { window.Jukebox.unlock(); window.Jukebox.start(); } } catch (_) {} };
+    ['pointerdown', 'touchstart', 'click'].forEach((ev) => document.addEventListener(ev, kickMusic, { once: true, passive: true }));
     const s = $('g3-start'); if (s) s.addEventListener('click', startWalk);
     const r = $('g3-replay'); if (r) r.addEventListener('click', replay);
     const gc = $('g3-collage'); if (gc) gc.addEventListener('click', () => { if (state === 'gallery1') { state = 'gallery2'; overlay('g3-collage', false); overlay('g3-frames', true); } });
