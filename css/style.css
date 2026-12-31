@@ -624,3 +624,133 @@ html.is-loaded .create-wrap { opacity: 1; transform: none; }
 .batch-acts { display: flex; gap: 8px; }
 .btn-sm { min-height: 40px; padding: 0 14px; font-size: 13px; flex: 1; }
 #btn-copy-all { margin-top: 2px; }
+
+/* ============================================================
+   v5 · Futuristic 3D overhaul (animations, depth, glow)
+   ============================================================ */
+
+/* Floating light orbs behind everything */
+.orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.orbs span {
+  position: absolute; border-radius: 50%; filter: blur(64px); opacity: .5;
+  mix-blend-mode: screen; will-change: transform;
+  animation: orbFloat 24s ease-in-out infinite;
+}
+.orbs span:nth-child(1) { width: 52vw; height: 52vw; left: -12vw; top: -8vh; background: radial-gradient(circle, var(--rose), transparent 70%); }
+.orbs span:nth-child(2) { width: 46vw; height: 46vw; right: -10vw; top: 26vh; background: radial-gradient(circle, var(--violet), transparent 70%); animation-delay: -8s; }
+.orbs span:nth-child(3) { width: 42vw; height: 42vw; left: 18vw; bottom: -12vh; background: radial-gradient(circle, var(--gold), transparent 70%); animation-delay: -15s; opacity: .32; }
+@keyframes orbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6vw, -5vh, 0) scale(1.12); }
+  66% { transform: translate3d(-5vw, 5vh, 0) scale(.94); }
+}
+
+/* Vignette (behind content) + filmic grain (above bg, below content) */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none;
+  box-shadow: inset 0 0 200px 50px rgba(0, 0, 0, .55);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: .045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Intro: the whole stage eases in with a subtle zoom */
+html:not(.is-loaded) .stage { opacity: 0; }
+html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
+@keyframes stageIn { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
+
+/* 3D perspective scene transitions */
+.stage { perspective: 1500px; perspective-origin: 50% 42%; }
+.scene {
+  transform: translate3d(0, 28px, -90px) rotateX(10deg);
+  filter: blur(5px);
+  transform-origin: 50% 88%;
+  transition: opacity .7s var(--ease), transform .85s var(--ease), filter .6s var(--ease), visibility 0s linear .85s;
+}
+.scene.is-active {
+  transform: none; filter: none;
+  transition: opacity .7s var(--ease) .1s, transform .9s var(--ease) .1s, filter .6s var(--ease) .1s, visibility 0s;
+}
+
+/* Neon headings */
+.title-script { text-shadow: 0 0 18px rgba(255, 92, 138, .5), 0 0 46px rgba(123, 44, 191, .35); }
+.shimmer { filter: drop-shadow(0 0 22px rgba(255, 211, 110, .45)); }
+.eyebrow { text-shadow: 0 0 14px rgba(255, 211, 110, .5); }
+
+/* Year: deeper 3D + breathing glow */
+.year { transform-style: preserve-3d; }
+.year span { filter: drop-shadow(0 8px 28px rgba(255, 92, 138, .6)); }
+.scene.is-active .year { animation: yearGlow 3.4s ease-in-out 1.5s infinite; }
+@keyframes yearGlow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 180, 210, .2)); }
+  50% { filter: drop-shadow(0 0 26px rgba(255, 180, 210, .6)); }
+}
+
+/* Gift: continuous 3D sway + gloss */
+.gift { transform-style: preserve-3d; }
+.gift { animation: fadeUp 1s var(--ease) .5s forwards, giftFloat3d 6.5s ease-in-out 1.6s infinite; }
+@keyframes giftFloat3d {
+  0%, 100% { transform: translateY(0) rotateX(7deg) rotateY(-11deg); }
+  50% { transform: translateY(-12px) rotateX(5deg) rotateY(11deg); }
+}
+.gift.is-open { animation: none; }
+.gift-body::after {
+  content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .45), transparent 42%);
+  mix-blend-mode: screen;
+}
+.gift-glow { filter: blur(22px); }
+
+/* Buttons: shimmer sweep + glow + 3D press */
+.btn { position: relative; overflow: hidden; transform-style: preserve-3d; }
+.btn-primary::after, .btn-wa::after {
+  content: ""; position: absolute; top: 0; left: -130%; width: 55%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg); pointer-events: none;
+  animation: sheen 3.6s ease-in-out infinite;
+}
+@keyframes sheen { 0% { left: -130%; } 55%, 100% { left: 170%; } }
+.btn-primary { box-shadow: 0 12px 30px rgba(255, 211, 110, .4), inset 0 0 0 1px rgba(255, 255, 255, .25), 0 0 44px rgba(255, 92, 138, .25); }
+.btn:active { transform: scale(.95) translateZ(0); }
+.chip, .btn-ghost { box-shadow: 0 6px 18px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
+
+/* Nav dots glow */
+.dot.is-active { box-shadow: 0 0 14px rgba(255, 92, 138, .85); }
+
+/* Wish cards: coverflow-ready + gloss + floating emoji */
+.cards { perspective: 1200px; }
+.wish-card {
+  transform-style: preserve-3d; backface-visibility: hidden; will-change: transform;
+  transition: transform .28s ease-out, opacity .28s ease-out, box-shadow .28s;
+}
+.scene.is-active .wish-card { animation: cardIn .8s var(--ease) both; }
+@keyframes cardIn { from { opacity: 0; } to { opacity: 1; } }
+.wish-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: 24px; pointer-events: none;
+  background: linear-gradient(130deg, rgba(255, 255, 255, .18), transparent 46%);
+}
+.wish-emoji { animation: emojiFloat 3.6s ease-in-out infinite; }
+@keyframes emojiFloat { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+
+/* Countdown: 3D flip digits + glow cells */
+.cd-cell { transform-style: preserve-3d; box-shadow: 0 14px 30px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 26px rgba(123, 44, 191, .2); }
+.cd-num { backface-visibility: hidden; }
+.cd-num.tick { animation: flipNum .55s var(--ease); }
+@keyframes flipNum {
+  0% { transform: rotateX(-90deg); opacity: .25; }
+  60% { transform: rotateX(12deg); opacity: 1; }
+  100% { transform: rotateX(0); opacity: 1; }
+}
+#scene-countdown.is-2027 #cd-title { text-shadow: 0 0 30px rgba(255, 211, 110, .6); }
+
+/* Name input glow focus (recipient quick-name) */
+.name-input:focus, .field input:focus, .name-area:focus { box-shadow: 0 0 0 3px rgba(255, 92, 138, .3), 0 0 26px rgba(255, 92, 138, .25); }
+
+/* Low-power / reduced motion: keep it calm */
+@media (prefers-reduced-motion: reduce) {
+  .orbs span, .btn-primary::after, .btn-wa::after, .wish-emoji { animation: none !important; }
+  .scene { filter: none !important; transform: none !important; }
+  body::after { display: none; }
+}
