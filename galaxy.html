@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>A Galaxy For You 🌌</title>
-  <meta name="description" content="A whole love story hidden inside a galaxy. Hold to connect the stars, find your names in the constellations, and explore memories among the stars." />
+  <meta name="description" content="Someone rearranged the stars for you. Hold to connect them into a heart, find your names in the constellations, and explore a galaxy of memories." />
   <meta name="theme-color" content="#05030f" />
   <meta property="og:title" content="A Galaxy For You 🌌" />
-  <meta property="og:description" content="Hold the stars together and watch our love light up the sky. 💫" />
+  <meta property="og:description" content="Someone rearranged the stars for you. 💫" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body class="page-galaxy">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -28,28 +28,30 @@
 
     <!-- 1 · hold to begin -->
     <section id="gx-hold" class="gx-scene is-active">
-      <p class="eyebrow">A universe I made for you</p>
-      <h1 class="title-script">Our Galaxy</h1>
-      <p id="gx-names" class="gx-names">Ali Hassan &amp; You</p>
+      <p class="eyebrow">for my favourite person</p>
+      <p class="gx-intro">someone rearranged<br/>the stars for you</p>
       <div id="hold" class="hold" role="button" tabindex="0" aria-label="Press and hold">
         <svg viewBox="0 0 120 120" class="hold-ring"><circle class="hold-bg" cx="60" cy="60" r="54"/><circle id="hold-arc" class="hold-arc" cx="60" cy="60" r="54"/></svg>
-        <span class="hold-label">hold</span>
+        <span class="hold-label">press &amp; hold</span>
       </div>
-      <p class="hint">Press and hold to connect the stars 💫</p>
+      <p class="hint">hold to connect the stars 💫</p>
     </section>
 
-    <!-- 2 · heart + constellation names -->
+    <!-- 2 · heart + constellation names (names split above/below) -->
     <section id="gx-heart" class="gx-scene">
-      <p class="eyebrow">written in the stars</p>
-      <h2 id="gx-heart-names" class="title-script shimmer">Ali &amp; Ayesha</h2>
-      <p class="gx-line">Our love, drawn across the whole sky. 🌠</p>
-      <button id="gx-explore" class="btn btn-primary" type="button">Explore our galaxy →</button>
+      <p id="gx-name-top" class="gx-constellation">Ananya</p>
+      <p id="gx-name-bottom" class="gx-constellation">Arjun</p>
+      <div class="gx-heart-foot">
+        <p class="gx-line">two names, written across the sky 🌠</p>
+        <button id="gx-explore" class="btn btn-primary" type="button">Explore our galaxy →</button>
+      </div>
     </section>
 
     <!-- 3 · explore memories -->
     <section id="gx-explore-scene" class="gx-scene">
-      <h2 class="title-serif">Tap the bright stars ✨</h2>
-      <p class="gx-sub">Every star holds a reason I love you.</p>
+      <div class="gx-core" aria-hidden="true"></div>
+      <h2 class="title-serif gx-explore-title">Our little galaxy</h2>
+      <p class="gx-sub">Tap a glowing star — each one holds a memory.</p>
       <div id="gx-stars" class="gx-stars"></div>
       <button id="gx-final-btn" class="btn btn-ghost" type="button">One last thing 💍</button>
     </section>
@@ -64,7 +66,7 @@
       </div>
       <div id="gx-forever-done" class="forever-done" hidden>
         <h3 class="title-script">Forever it is 💖</h3>
-        <p id="gx-forever-names" class="gx-names">Ali Hassan &amp; Ayesha</p>
+        <p id="gx-forever-names" class="gx-names">Ananya &amp; Arjun</p>
       </div>
     </section>
 
@@ -78,7 +80,7 @@
     </div>
   </div>
 
-  <script src="js/effects.js?v=7" defer></script>
-  <script src="js/galaxy.js?v=7" defer></script>
+  <script src="js/effects.js?v=8" defer></script>
+  <script src="js/galaxy.js?v=8" defer></script>
 </body>
 </html>

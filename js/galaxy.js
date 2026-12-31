@@ -1,7 +1,7 @@
 /* galaxy.js — "Our Galaxy" love story.
-   Original build inspired by the hold-to-reveal galaxy concept.
-   Flow: hold -> stars morph into a heart -> constellation names ->
-   explore star-memories -> "Forever?" with a runaway No button. */
+   Original build inspired by the hold-to-reveal galaxy concept (weblivites):
+   hold -> stars fill a glowing heart -> names as constellations (split above/below)
+   -> explore a galaxy of dated memories -> "Forever?" with a runaway No button. */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -9,22 +9,24 @@
   const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
   const fx = (m, ...a) => { try { if (window.Effects && typeof window.Effects[m] === 'function') window.Effects[m](...a); } catch (_) {} };
 
-  let names = { a: 'Ali Hassan', b: 'You' };
+  let names = { a: 'Ananya', b: 'Arjun' };
+  // Each star in the galaxy holds a dated memory with a short story.
   const MEMORIES = [
-    { reason: 'The way you laugh when you think no one is listening.' },
-    { reason: 'You make ordinary days feel like a celebration.' },
-    { photo: 'assets/ali.jpeg', reason: 'Every moment is better with you in it.' },
-    { reason: 'You believed in me before I believed in myself.' },
-    { reason: 'Home stopped being a place. It became you.' },
-    { reason: 'A thousand stars, and you still outshine them all. ✨' }
+    { title: 'The first hello', date: 'June 2019', story: 'A rainy evening, one borrowed umbrella, and a conversation that never really ended.' },
+    { title: 'Our song', date: 'Oct 2020', story: 'You played it once and it has belonged to us ever since. 🎧' },
+    { title: 'That trip', date: 'Aug 2021', story: 'We got completely lost and somehow it became the best day of the year.', photo: 'assets/ali.jpeg' },
+    { title: 'Little mornings', date: 'every day', story: 'Coffee, your sleepy voice, and nowhere else I would rather be. ☕' },
+    { title: 'You believed in me', date: 'Mar 2023', story: 'When I could not see it, you held the picture of who I could become.' },
+    { title: 'Right now', date: '2027', story: 'A thousand stars, and you still outshine every single one. ✨' }
   ];
 
-  /* ---------------- starfield + heart morph ---------------- */
+  /* ---------------- starfield + filled heart ---------------- */
   const sky = (() => {
     const cvs = $('sky'); if (!cvs) return { toHeart() {}, disperse() {} };
     const ctx = cvs.getContext('2d');
-    let w = 0, h = 0, dpr = 1, stars = [], raf = 0, mode = 'float';
-    const HEART_N = reduce ? 120 : 260;
+    let w = 0, h = 0, dpr = 1, stars = [], raf = 0, mode = 'float', hx = 0, hy = 0, hr = 0;
+    const HEART_N = reduce ? 200 : 460;
+    const inHeart = (u, v) => Math.pow(u * u + v * v - 1, 3) - u * u * v * v * v <= 0;  // implicit heart (v up)
 
     function size() {
       dpr = Math.min(devicePixelRatio || 1, 2);
@@ -32,25 +34,21 @@
       cvs.width = w * dpr; cvs.height = h * dpr; cvs.style.width = w + 'px'; cvs.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    function heartPoint(t) {               // parametric heart
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      return { x, y };
-    }
     function build() {
       stars = [];
-      const total = reduce ? 160 : 340;
-      const scale = Math.min(w, h) * 0.018;
-      const cx = w / 2, cy = h * 0.46;
+      const total = reduce ? 220 : 480;
+      hx = w / 2; hy = h * 0.44; hr = Math.min(w, h) * 0.30;
       for (let i = 0; i < total; i++) {
         const bx = Math.random() * w, by = Math.random() * h;
-        const s = { x: bx, y: by, bx, by, r: Math.random() * 1.6 + 0.4, a: Math.random() * 0.6 + 0.2, tw: Math.random() * Math.PI * 2, heart: false, tx: bx, ty: by };
+        const s = { x: bx, y: by, bx, by, r: Math.random() * 1.5 + 0.4, a: Math.random() * 0.6 + 0.2, tw: Math.random() * 6.28, heart: false, tx: bx, ty: by, core: false };
         if (i < HEART_N) {
-          const t = (i / HEART_N) * Math.PI * 2;
-          const p = heartPoint(t);
-          s.tx = cx + p.x * scale + (Math.random() * 6 - 3);
-          s.ty = cy - p.y * scale + (Math.random() * 6 - 3);
+          let u, v, tries = 0;
+          do { u = Math.random() * 2.6 - 1.3; v = Math.random() * 2.6 - 1.15; tries++; } while (!inHeart(u, v) && tries < 40);
+          s.tx = hx + u * hr * 0.72;
+          s.ty = hy - v * hr * 0.72;
           s.heart = true;
+          s.core = (u * u + v * v) < 0.5;                 // brighter toward the centre
+          s.r = s.core ? Math.random() * 1.8 + 1 : Math.random() * 1.3 + 0.5;
         }
         stars.push(s);
       }
@@ -58,27 +56,30 @@
     function loop() {
       raf = requestAnimationFrame(loop);
       ctx.clearRect(0, 0, w, h);
+      if (mode === 'heart') {                              // soft glow behind the heart
+        const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr * 1.2);
+        g.addColorStop(0, 'rgba(255,120,170,.28)'); g.addColorStop(0.5, 'rgba(255,92,138,.12)'); g.addColorStop(1, 'rgba(255,92,138,0)');
+        ctx.fillStyle = g; ctx.fillRect(hx - hr * 1.3, hy - hr * 1.3, hr * 2.6, hr * 2.6);
+      }
+      ctx.globalCompositeOperation = 'lighter';
       for (const s of stars) {
-        if (mode === 'heart' && s.heart) { s.x += (s.tx - s.x) * 0.06; s.y += (s.ty - s.y) * 0.06; }
+        if (mode === 'heart' && s.heart) { s.x += (s.tx - s.x) * 0.07; s.y += (s.ty - s.y) * 0.07; }
         else { s.x += (s.bx - s.x) * 0.04; s.y += (s.by - s.y) * 0.04; }
         s.tw += 0.03;
         const tw = 0.6 + Math.sin(s.tw) * 0.4;
         const bright = (mode === 'heart' && s.heart);
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * (bright ? 1.6 : 1), 0, 7);
-        ctx.fillStyle = bright ? `rgba(255,170,200,${s.a * tw})` : `rgba(255,255,255,${s.a * tw})`;
-        ctx.shadowBlur = bright ? 8 : 0; ctx.shadowColor = 'rgba(255,120,170,.9)';
+        ctx.arc(s.x, s.y, s.r * (bright ? (s.core ? 1.8 : 1.3) : 1), 0, 7);
+        if (bright) ctx.fillStyle = s.core ? `rgba(255,235,245,${0.9 * tw})` : `rgba(255,150,190,${s.a * tw + 0.3})`;
+        else ctx.fillStyle = `rgba(255,255,255,${s.a * tw})`;
         ctx.fill();
       }
-      ctx.shadowBlur = 0;
+      ctx.globalCompositeOperation = 'source-over';
     }
     function start() { if (!raf) loop(); }
     addEventListener('resize', () => { size(); build(); }, { passive: true });
     size(); build(); start();
-    return {
-      toHeart() { mode = 'heart'; },
-      disperse() { mode = 'float'; }
-    };
+    return { toHeart() { mode = 'heart'; }, disperse() { mode = 'float'; } };
   })();
 
   /* ---------------- scenes ---------------- */
@@ -87,11 +88,11 @@
 
   function personalize() {
     let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); }
-    names.a = clean(p.get('a'), 'Ali Hassan');
-    names.b = clean(p.get('b') || p.get('to'), 'You');
-    const label = `${names.a} & ${names.b}`;
-    ['gx-names', 'gx-forever-names'].forEach((id) => { const e = $(id); if (e) e.textContent = label; });
-    const hn = $('gx-heart-names'); if (hn) hn.textContent = label;
+    names.a = clean(p.get('a'), 'Ananya');
+    names.b = clean(p.get('b') || p.get('to'), 'Arjun');
+    const top = $('gx-name-top'); if (top) top.textContent = names.a;
+    const bot = $('gx-name-bottom'); if (bot) bot.textContent = names.b;
+    const fn = $('gx-forever-names'); if (fn) fn.textContent = `${names.a} & ${names.b}`;
     document.title = `A Galaxy for ${names.b} 🌌`;
   }
 
@@ -101,22 +102,13 @@
     if (!hold) return;
     const C = 2 * Math.PI * 54;
     if (arc) { arc.style.strokeDasharray = String(C); arc.style.strokeDashoffset = String(C); }
-    let t0 = 0, raf = 0, done = false;
-    const DUR = 1200;
-    const tick = () => {
-      const p = Math.min(1, (performance.now() - t0) / DUR);
-      if (arc) arc.style.strokeDashoffset = String(C * (1 - p));
-      if (p >= 1) { finish(); return; }
-      raf = requestAnimationFrame(tick);
-    };
+    let t0 = 0, raf = 0, done = false; const DUR = 1200;
+    const tick = () => { const p = Math.min(1, (performance.now() - t0) / DUR); if (arc) arc.style.strokeDashoffset = String(C * (1 - p)); if (p >= 1) { finish(); return; } raf = requestAnimationFrame(tick); };
     const finish = () => {
-      if (done) return; done = true;
-      cancelAnimationFrame(raf);
-      sky.toHeart();
-      fx('startHearts');
-      audio.unlock(); audio.start(); audio.render();
+      if (done) return; done = true; cancelAnimationFrame(raf);
+      sky.toHeart(); fx('startHearts'); audio.unlock(); audio.start(); audio.render();
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
-      setTimeout(() => goTo('gx-heart'), 1400);
+      setTimeout(() => goTo('gx-heart'), 1500);
     };
     const begin = (e) => { if (e && e.cancelable) e.preventDefault(); if (done) return; t0 = performance.now(); raf = requestAnimationFrame(tick); };
     const cancel = () => { if (done) return; cancelAnimationFrame(raf); if (arc) arc.style.strokeDashoffset = String(C); };
@@ -129,27 +121,27 @@
 
   /* ---------------- explore memories ---------------- */
   function buildStars() {
-    const host = $('gx-stars');
-    if (!host) return;
-    const spots = [[18, 22], [70, 16], [40, 40], [82, 46], [26, 62], [60, 70]];
+    const host = $('gx-stars'); if (!host) return;
+    const spots = [[16, 24], [74, 20], [38, 42], [84, 52], [24, 66], [62, 72]];
     MEMORIES.forEach((m, i) => {
       const pos = spots[i % spots.length];
+      const wrap = document.createElement('div');
+      wrap.className = 'gx-planet'; wrap.style.cssText = `left:${pos[0]}%;top:${pos[1]}%;--d:${(i % 4) * 0.4}s`;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'gx-star'; b.style.cssText = `left:${pos[0]}%;top:${pos[1]}%;--d:${(i % 4) * 0.4}s`;
-      b.setAttribute('aria-label', 'Open a memory');
+      b.type = 'button'; b.className = 'gx-star'; b.setAttribute('aria-label', 'Open a memory: ' + m.title);
       b.addEventListener('click', () => openCard(m, b));
-      host.appendChild(b);
+      const label = document.createElement('span'); label.className = 'gx-star-date'; label.textContent = m.date;
+      wrap.appendChild(b); wrap.appendChild(label);
+      host.appendChild(wrap);
     });
   }
   function openCard(m, star) {
-    const card = $('gx-card'), body = $('gx-card-body');
-    if (!card || !body) return;
+    const card = $('gx-card'), body = $('gx-card-body'); if (!card || !body) return;
     body.innerHTML = '';
-    if (m.photo) {
-      const img = document.createElement('img'); img.className = 'gx-card-photo'; img.alt = ''; img.loading = 'lazy';
-      img.addEventListener('error', () => img.remove()); img.src = m.photo; body.appendChild(img);
-    }
-    const p = document.createElement('p'); p.className = 'gx-card-reason'; p.textContent = m.reason; body.appendChild(p);
+    if (m.photo) { const img = document.createElement('img'); img.className = 'gx-card-photo'; img.alt = ''; img.loading = 'lazy'; img.addEventListener('error', () => img.remove()); img.src = m.photo; body.appendChild(img); }
+    const dt = document.createElement('p'); dt.className = 'gx-card-date'; dt.textContent = m.date; body.appendChild(dt);
+    const h = document.createElement('h3'); h.className = 'gx-card-title'; h.textContent = m.title; body.appendChild(h);
+    const p = document.createElement('p'); p.className = 'gx-card-reason'; p.textContent = m.story; body.appendChild(p);
     card.hidden = false; requestAnimationFrame(() => card.classList.add('show'));
     if (star) star.classList.add('seen');
     fx('startHearts');
@@ -163,15 +155,12 @@
       let dodges = 0;
       const flee = (e) => {
         if (e && e.cancelable) e.preventDefault();
-        dodges++;
-        no.style.position = 'fixed';
-        const pad = 70;
-        const x = pad + Math.random() * (innerWidth - pad * 2 - no.offsetWidth);
-        const y = pad + Math.random() * (innerHeight - pad * 2 - no.offsetHeight);
-        no.style.left = x + 'px'; no.style.top = y + 'px';
-        if (dodges === 2) no.textContent = 'No';
-        if (dodges === 3) no.textContent = 'please? 🙈';
-        if (dodges >= 4) no.textContent = 'you can\'t 💘';
+        dodges++; no.style.position = 'fixed'; const pad = 70;
+        no.style.left = (pad + Math.random() * (innerWidth - pad * 2 - no.offsetWidth)) + 'px';
+        no.style.top = (pad + Math.random() * (innerHeight - pad * 2 - no.offsetHeight)) + 'px';
+        if (dodges === 2) no.textContent = 'No?';
+        if (dodges === 3) no.textContent = 'please 🙈';
+        if (dodges >= 4) no.textContent = "you can't 💘";
       };
       no.addEventListener('pointerenter', flee);
       no.addEventListener('pointerdown', flee);
@@ -224,7 +213,7 @@
     audio.bind();
     fx('init', { fireworksCanvas: $('fx-fireworks'), heartsCanvas: $('fx-hearts') });
     fx('sparkleTrail', true);
-    const exp = $('gx-explore'); if (exp) exp.addEventListener('click', () => goTo('gx-explore-scene'));
+    const exp = $('gx-explore'); if (exp) exp.addEventListener('click', () => { sky.disperse(); goTo('gx-explore-scene'); });
     const fin = $('gx-final-btn'); if (fin) fin.addEventListener('click', () => goTo('gx-forever'));
     const cc = $('gx-card-close'); if (cc) cc.addEventListener('click', closeCard);
     const card = $('gx-card'); if (card) card.addEventListener('click', (e) => { if (e.target === card) closeCard(); });
