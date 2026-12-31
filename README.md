@@ -25,7 +25,6 @@ Each is a standalone page, personalise the name in the link. Sender is always Al
 | Couples garden | `/garden.html?a=Ali%20Hassan&b=Name` | photos hang in a garden, 2026 flips to 2027 |
 | Galaxy love story | `/galaxy.html?a=Ali%20Hassan&b=Name` | hold to form a heart, star-memories, "Forever?" |
 | New Year letter | `/letter.html?to=Name` | sealed envelope opens to a typed wish |
-| For you | `/forher.html?a=Ali%20Hassan&b=Name` | tap the heart for a new reason each time |
 
 The creator page (`/create.html`) links all of them and injects a typed name automatically.
 

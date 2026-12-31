@@ -133,7 +133,6 @@
       set('exp-letter', 'letter.html', q);
       set('exp-garden', 'garden.html', couple);
       set('exp-galaxy', 'galaxy.html', couple);
-      set('exp-forher', 'forher.html', couple);
     };
     if (nameIn) nameIn.addEventListener('input', update);
     update();
