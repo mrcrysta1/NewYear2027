@@ -754,3 +754,26 @@ html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
   .scene { filter: none !important; transform: none !important; }
   body::after { display: none; }
 }
+
+/* ============================================================
+   v6 · Ali Hassan circular avatar (glowing spinning ring)
+   ============================================================ */
+.avatar { --s: 92px; position: relative; width: var(--s); height: var(--s); margin: 0 auto 14px; animation: float 4s ease-in-out infinite; }
+.avatar::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--gold), var(--rose), var(--violet), var(--lilac), var(--gold));
+  box-shadow: 0 10px 30px rgba(255, 92, 138, .35), 0 0 36px rgba(123, 44, 191, .3);
+  animation: avatarSpin 6s linear infinite;
+}
+.avatar::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; z-index: -1; filter: blur(13px); opacity: .45;
+  background: conic-gradient(from 0deg, var(--gold), var(--rose), var(--violet), var(--gold));
+  animation: avatarSpin 6s linear infinite;
+}
+.avatar img {
+  position: absolute; inset: 4px; width: calc(var(--s) - 8px); height: calc(var(--s) - 8px);
+  border-radius: 50%; object-fit: cover; object-position: 50% 24%; display: block; z-index: 1;
+  border: 2px solid rgba(11, 6, 32, .9); background: var(--midnight-2);
+}
+@keyframes avatarSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .avatar, .avatar::before, .avatar::after { animation: none !important; } }
