@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Our Garden of 2027 🌹</title>
-  <meta name="description" content="A whole year planted in a 3D garden. Walk through the roses and watch 2026 bloom into 2027." />
+  <title>Our Garden · New Year 2027 🎉</title>
+  <meta name="description" content="Walk through a 3D garden with your best friend and celebrate the new year together." />
   <meta name="theme-color" content="#0a0620" />
-  <meta property="og:title" content="Our Garden of 2027 🌹" />
-  <meta property="og:description" content="Walk with me through our garden, all the way to 2027. 💫" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌹</text></svg>" />
+  <meta property="og:title" content="Our Garden · New Year 2027 🎉" />
+  <meta property="og:description" content="Two friends, one 3D garden, and a brand new year. Walk with me 🎆" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body class="page-garden3d">
   <div id="gl" class="gl"></div>
@@ -23,30 +23,34 @@
     <button id="btn-music" class="chip" type="button" aria-pressed="false">🎵 Music</button>
   </header>
 
+  <div id="g3-bars" class="story-bars g3-bars" aria-hidden="true"></div>
+
   <div id="g3-load" class="g3-load">planting the garden… 🌱</div>
 
   <div id="g3-intro" class="g3-overlay is-on">
-    <p class="eyebrow">I planted a whole year for you</p>
+    <p class="eyebrow">I grew a whole year for us</p>
     <h1 id="g3-title" class="title-script">Our Garden</h1>
     <p id="g3-names" class="g3-names">Ali &amp; Aleena</p>
-    <p class="hint">a garden where every flower remembers us 🌹</p>
-    <button id="g3-start" class="btn btn-primary" type="button">Walk with me through our year →</button>
+    <p class="hint">two friends, one slightly ridiculous year 😄</p>
+    <button id="g3-start" class="btn btn-primary" type="button">Walk with me 🌼</button>
     <p class="g3-tip">tip: drag to look around</p>
   </div>
+
+  <p id="g3-caption" class="g3-caption" aria-live="polite"></p>
 
   <div id="g3-count" class="g3-overlay g3-count"><span id="g3-321" class="count321"></span></div>
 
   <div id="g3-finale" class="g3-overlay g3-finale">
     <p class="eyebrow">✦ ✦ ✦</p>
     <h2 class="title-script shimmer big">Happy New Year</h2>
-    <p id="g3-finale-names" class="g3-names">Ali &amp; Aleena 🌹</p>
-    <p class="g3-line">Here's to a whole year of us, in full bloom. 💐</p>
+    <p id="g3-finale-names" class="g3-names">Ali &amp; Aleena 🎉</p>
+    <p class="g3-line">Same friends, brand new year. Let's make 2027 loud. 🎆</p>
     <button id="g3-replay" class="btn btn-ghost" type="button">Walk again 🔁</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/effects.js?v=12" defer></script>
-  <script src="js/jukebox.js?v=12" defer></script>
-  <script src="js/garden3d.js?v=12" defer></script>
+  <script src="js/effects.js?v=13" defer></script>
+  <script src="js/jukebox.js?v=13" defer></script>
+  <script src="js/garden3d.js?v=13" defer></script>
 </body>
 </html>

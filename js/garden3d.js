@@ -12,11 +12,19 @@
   let A = 'Ali', B = 'Aleena';
   (function () { let p; try { p = new URLSearchParams(location.search); } catch (_) { p = new URLSearchParams(); } A = clean(p.get('a'), 'Ali'); B = clean(p.get('b') || p.get('to'), 'Aleena'); })();
   const PHOTOS = [1, 2, 3, 4, 6, 8].map((n) => `assets/aleena-${n}.jpg`);
+  const CAPTIONS = [
+    'Walk with me. I promise not to push you in the flowers. 😏',
+    'I grew this whole garden with snacks and memes. 🍟',
+    'Best friends: we share food, secrets, and one brain cell. 🧠',
+    "You're weird. I'm weird. That's why it works. 😎",
+    'New year, same us. No plan, lots of fun. 🎉'
+  ];
+  let peeps = null, capIdx = -1, bars = [];
 
   function setNames() {
     const label = `${A} & ${B}`;
     const n = $('g3-names'); if (n) n.textContent = label;
-    const f = $('g3-finale-names'); if (f) f.textContent = label + ' 🌹';
+    const f = $('g3-finale-names'); if (f) f.textContent = label + ' 🎉';
     document.title = `Our Garden of 2027 — ${label} 🌹`;
   }
 
@@ -125,6 +133,29 @@
     return grp;
   }
 
+  function makeCharacter(opts) {
+    const g = new THREE.Group(); const skin = 0xf2c9a0;
+    const legMat = new THREE.MeshStandardMaterial({ color: opts.legs });
+    const l1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 6), legMat); l1.position.set(-0.11, 0.35, 0);
+    const l2 = l1.clone(); l2.position.x = 0.11; g.add(l1, l2); g.userData.legs = [l1, l2];
+    let body;
+    if (opts.dress) { body = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 12), new THREE.MeshStandardMaterial({ color: opts.body, flatShading: true })); body.position.y = 1.02; }
+    else { body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.85, 8), new THREE.MeshStandardMaterial({ color: opts.body })); body.position.y = 1.1; }
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshStandardMaterial({ color: skin })); head.position.y = 1.72; g.add(head);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.62), new THREE.MeshStandardMaterial({ color: 0x241509 })); hair.position.y = 1.76; g.add(hair);
+    if (opts.longHair) { const back = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0x241509 })); back.position.set(0, 1.5, -0.12); g.add(back); }
+    const armMat = new THREE.MeshStandardMaterial({ color: opts.body });
+    const a1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 6), armMat); a1.position.set(-0.36, 1.18, 0); a1.rotation.z = 0.35;
+    const a2 = a1.clone(); a2.position.x = 0.36; a2.rotation.z = -0.35; g.add(a1, a2); g.userData.arms = [a1, a2];
+    return g;
+  }
+  function buildBars() {
+    const wrap = $('g3-bars'); if (!wrap) return; wrap.innerHTML = ''; bars = [];
+    for (let i = 0; i < 5; i++) { const b = document.createElement('div'); b.className = 'story-bar'; const f = document.createElement('i'); b.appendChild(f); wrap.appendChild(b); bars.push(f); }
+  }
+  function setCaption(idx) { const el = $('g3-caption'); if (!el) return; el.textContent = CAPTIONS[idx] || ''; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+
   function build() {
     const host = $('gl');
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -170,6 +201,13 @@
     const frameZ = [8, 3, -3, -9, -13];
     frameZ.forEach((z, i) => { const left = i % 2 === 0; photoFrame(left ? -3.1 : 3.1, z, PHOTOS[i % PHOTOS.length], left ? 1 : -1); });
 
+    // two friends — a girl and a boy — who walk ahead of you
+    peeps = new THREE.Group();
+    const girl = makeCharacter({ dress: true, body: 0xff5c8a, legs: 0xf2c9a0, longHair: true }); girl.position.x = -0.55;
+    const boy = makeCharacter({ dress: false, body: 0x3b6bd6, legs: 0x22305a, longHair: false }); boy.position.x = 0.55;
+    peeps.add(girl, boy); peeps.position.set(0, 0, 9); scene.add(peeps);
+    scene._girl = girl; scene._boy = boy;
+
     // name in the sky over the first arch
     const nameSprite = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: textTexture(B, '#ff8fb1'), transparent: true }));
     nameSprite.position.set(0, 4.6, 1.5); scene.add(nameSprite);
@@ -178,7 +216,7 @@
 
     // giant 2027 for the finale (hidden until then)
     bigYear = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), new THREE.MeshBasicMaterial({ map: textTexture('2027', '#ff5c8a', 'bold 190px "Playfair Display", serif'), transparent: true }));
-    bigYear.position.set(0, 4.5, -20); bigYear.visible = false; scene.add(bigYear);
+    bigYear.position.set(0, 5, -24); bigYear.visible = false; scene.add(bigYear);
 
     // petals
     const pg = new THREE.BufferGeometry(); const pp = [];
@@ -189,6 +227,7 @@
 
     addEventListener('resize', onResize, { passive: true });
     bindDrag();
+    buildBars();
     clock = new THREE.Clock();
     loop();
     const load = $('g3-load'); if (load) load.classList.add('gone');
@@ -218,12 +257,19 @@
     if (state === 'walking') {
       walkT += dt / WALK_DUR;
       const p = Math.min(1, walkT);
-      const z = 15 - p * 33;            // 15 -> -18
+      const z = 15 - p * 28;            // 15 -> -13
       camera.position.z = z;
       camera.position.y = 1.6 + Math.sin(t * 1.6) * 0.05;
       camera.position.x = Math.sin(p * Math.PI * 2) * 0.5;
-      // swap the sky year 2026 -> fade as we approach end
-      if (p > 0.55 && scene._yr && scene._yr.material.opacity === undefined) { /* noop */ }
+      // friends walk a few steps ahead
+      if (peeps) {
+        peeps.position.z = z - 5; peeps.position.x = Math.sin(p * Math.PI * 2) * 0.4; peeps.rotation.y = 0;
+        [scene._girl, scene._boy].forEach((c, k) => { if (!c) return; const sw = Math.sin(t * 7 + k) * 0.5; if (c.userData.legs) { c.userData.legs[0].rotation.x = sw; c.userData.legs[1].rotation.x = -sw; } c.position.y = Math.abs(Math.sin(t * 7 + k)) * 0.06; });
+      }
+      // progress bars + funny captions
+      for (let k = 0; k < bars.length; k++) bars[k].style.width = Math.max(0, Math.min(1, p * 5 - k)) * 100 + '%';
+      const ci = Math.min(CAPTIONS.length - 1, Math.floor(p * CAPTIONS.length));
+      if (ci !== capIdx) { capIdx = ci; setCaption(ci); }
       if (p >= 1) { startCountdown(); }
     }
     // look direction
@@ -259,6 +305,11 @@
     scene.fog.color.set(0x8a2b5e);
     if (bigYear) bigYear.visible = true;
     if (scene._yr) scene._yr.visible = false;
+    const cap = $('g3-caption'); if (cap) cap.classList.remove('show');
+    if (peeps) {
+      peeps.position.set(0, 0, camera.position.z - 5); peeps.rotation.y = Math.PI;
+      [scene._girl, scene._boy].forEach((c) => { if (c && c.userData.arms) { c.userData.arms[0].rotation.z = 2.3; c.userData.arms[1].rotation.z = -2.3; } if (c && c.userData.legs) { c.userData.legs[0].rotation.x = 0; c.userData.legs[1].rotation.x = 0; } });
+    }
     fx('init', { fireworksCanvas: $('fx-fireworks') });
     fx('startFireworks', 2.4); fx('megaBurst');
     if (window.Jukebox) window.Jukebox.celebrate();
@@ -272,6 +323,8 @@
     if (bigYear) bigYear.visible = false; if (scene._yr) scene._yr.visible = true;
     fx('stopFireworks');
     camera.position.set(0, 1.6, 15); dragYaw = 0; dragPitch = 0;
+    if (peeps) { peeps.position.set(0, 0, 9); peeps.rotation.y = 0; [scene._girl, scene._boy].forEach((c) => { if (c && c.userData.arms) { c.userData.arms[0].rotation.z = 0.35; c.userData.arms[1].rotation.z = -0.35; } }); }
+    capIdx = -1; const cap = $('g3-caption'); if (cap) { cap.classList.remove('show'); cap.textContent = ''; }
     state = 'walking'; walkT = 0;
   }
 
