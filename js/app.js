@@ -23,6 +23,7 @@
   const DEFAULT_TO = 'Beautiful Soul';
   const DEFAULT_FROM = 'Ali Hassan · Mr.Crystal';
   const TARGET = new Date(2027, 0, 1, 0, 0, 0);     // local midnight, 1 Jan 2027
+  let demoNow = false;                               // ?demo=2027 forces the finale for preview
   const WISHES = [
     'May 2027 treat you as softly as you deserve 🌸',
     'Your smile is the only firework I need ✨',
@@ -40,6 +41,7 @@
     to: DEFAULT_TO,
     from: DEFAULT_FROM,
     hasName: false,
+    demo2027: false,
     opened: false,       // gift opened?
     is2027: false,       // countdown reached
     megaFired: false,    // megaBurst already shown
@@ -69,6 +71,7 @@
     // Quick name step: only ask when the link has no name baked in
     const ask = $('name-ask');
     if (ask) ask.hidden = state.hasName;
+    state.demo2027 = /2027|finale|preview/i.test(params.get('demo') || '');
   }
 
   /* =====================================================
@@ -229,6 +232,8 @@
     setText($('cd-title'), "It's 2027! 🎆");
     ['cd-days', 'cd-hours', 'cd-mins', 'cd-secs'].forEach((id) => setText($(id), '00'));
     maybeMegaBurst();
+    fx('startFireworks', 2.4);
+    fx('startHearts');
   }
   function maybeMegaBurst() {
     if (state.is2027 && !state.megaFired && state.scene === 3) {
@@ -238,7 +243,7 @@
     }
   }
   function tickCountdown() {
-    const diff = TARGET.getTime() - Date.now();
+    const diff = demoNow ? -1 : (TARGET.getTime() - Date.now());
     if (diff <= 0) { reach2027(); return; }
     const s = Math.floor(diff / 1000);
     setText($('cd-days'), pad2(Math.floor(s / 86400)));
@@ -505,6 +510,12 @@
 
     startCountdown();
     goTo(0);
+    if (state.demo2027) {                             // preview the 2027 celebration immediately
+      demoNow = true;
+      goTo(3);
+      fx('startFireworks', 2); fx('startHearts'); fx('sparkleTrail', true);
+      reach2027();
+    }
     document.documentElement.classList.add('is-loaded');
   }
 

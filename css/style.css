@@ -777,3 +777,8 @@ html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
 }
 @keyframes avatarSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .avatar, .avatar::before, .avatar::after { animation: none !important; } }
+
+/* v6.1 · avatar on the reveal scene + bigger on the 2027 finale */
+.avatar-reveal { --s: 104px; margin: 6px auto 12px; }
+#scene-countdown.is-2027 .avatar { --s: 120px; }
+.avatar-reveal img { object-position: 50% 22%; }
