@@ -67,7 +67,7 @@
 
   function buildCollage() {
     const wrap = document.createElement('div'); wrap.className = 'collage';
-    const pts = heartPoints(reduce ? 14 : 22);
+    const pts = heartPoints(reduce ? 16 : 26);
     pts.sort((a, b) => (b.v) - (a.v));           // top-down reveal
     pts.forEach((p, idx) => {
       const t = document.createElement('div'); t.className = 'collage-tile';

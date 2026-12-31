@@ -37,7 +37,7 @@
     const cw = $('g3-collage-wrap');
     if (cw) {
       const col = document.createElement('div'); col.className = 'collage';
-      const pts = heartPoints(20); pts.sort((a, b) => b.v - a.v);
+      const pts = heartPoints(MOBILE ? 16 : 26); pts.sort((a, b) => b.v - a.v);
       pts.forEach((pt, idx) => { const t = document.createElement('div'); t.className = 'collage-tile'; const x = 50 + pt.u * 33, y = 46 - pt.v * 32; const src = 'assets/g' + ((idx % 18) + 1) + '.jpg'; t.style.cssText = `left:${x}%;top:${y}%;--i:${idx};--rot:${(Math.random() * 14 - 7).toFixed(1)}deg;background-image:url("${src}")`; col.appendChild(t); });
       const q = document.createElement('p'); q.className = 'collage-quote'; q.textContent = COLLAGE_QUOTE;
       cw.appendChild(col); cw.appendChild(q);
@@ -71,6 +71,8 @@
   }
 
   const THREE = window.THREE;
+  const MOBILE = (typeof innerWidth !== 'undefined') && innerWidth < 760;
+  let FGEO = null, FMATS = null;
   let renderer, scene, camera, clock, raf = 0;
   let petals, flowers = [], frames = [], lampLights = [], bigYear = null;
   let state = 'intro';      // intro -> walking -> countdown -> finale
@@ -95,18 +97,17 @@
   }
   const PINKS = [0xff5c8a, 0xff8fb1, 0xffffff, 0xffd36e, 0xd63d6e, 0xff3b6e];
 
+  function flowerMats() {
+    if (!FGEO) { FGEO = new THREE.IcosahedronGeometry(0.22, 0); FMATS = PINKS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, emissive: c, emissiveIntensity: .22, flatShading: true })); }
+    return FMATS;
+  }
   function flowerCluster(x, z, n, spread) {
-    const grp = new THREE.Group();
+    const mats = flowerMats(); const grp = new THREE.Group();
     for (let i = 0; i < n; i++) {
-      const geo = new THREE.IcosahedronGeometry(0.16 + Math.random() * 0.12, 0);
-      const col = PINKS[(Math.random() * PINKS.length) | 0];
-      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: .6, emissive: col, emissiveIntensity: .18, flatShading: true });
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(x + (Math.random() - .5) * spread, 0.18 + Math.random() * 0.5, z + (Math.random() - .5) * spread);
+      const m = new THREE.Mesh(FGEO, mats[(Math.random() * mats.length) | 0]);
+      m.position.set(x + (Math.random() - .5) * spread, 0.2 + Math.random() * 0.5, z + (Math.random() - .5) * spread);
+      m.scale.setScalar(0.7 + Math.random() * 0.75);
       grp.add(m); flowers.push(m);
-      // stem
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, m.position.y, 4), new THREE.MeshStandardMaterial({ color: 0x2f6b3a }));
-      stem.position.set(m.position.x, m.position.y / 2, m.position.z); grp.add(stem);
     }
     return grp;
   }
@@ -142,9 +143,9 @@
     grp.add(tube);
     const pts = curve.getPoints(60);
     pts.forEach((p) => {
-      if (Math.random() < 0.85) {
+      if (Math.random() < (MOBILE ? 0.6 : 0.85)) {
         const col = PINKS[(Math.random() * 4) | 0];
-        const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17 + Math.random() * 0.1, 0), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .25, flatShading: true }));
+        const f = new THREE.Mesh(flowerMats() && FGEO, FMATS[(Math.random() * FMATS.length) | 0]); f.scale.setScalar(0.7 + Math.random() * 0.5);
         f.position.set(p.x + (Math.random() - .5) * .35, p.y + (Math.random() - .5) * .35, p.z + (Math.random() - .5) * .35);
         grp.add(f); flowers.push(f);
       }
@@ -198,7 +199,7 @@
     const grp = new THREE.Group();
     const cw = 256, ch = 100; const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); g.fillStyle = '#fff'; g.font = 'bold 92px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cw / 2, ch / 2 + 4);
-    const data = g.getImageData(0, 0, cw, ch).data; const scale = 0.065, step = 3;
+    const data = g.getImageData(0, 0, cw, ch).data; const scale = 0.065, step = MOBILE ? 5 : 3;
     for (let y = 0; y < ch; y += step) for (let x = 0; x < cw; x += step) {
       if (data[(y * cw + x) * 4] > 128 && Math.random() < 0.8) {
         const col = PINKS[(Math.random() * 4) | 0];
@@ -217,7 +218,7 @@
   function build() {
     const host = $('gl');
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.3 : 1.7));
     renderer.setSize(innerWidth, innerHeight);
     if (renderer.outputColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
@@ -250,10 +251,11 @@
     scene.add(roseArch(2)); scene.add(roseArch(-6)); scene.add(roseArch(-14));
 
     // flower beds, lamps, string lights, frames along the path
-    for (let z = 12; z > -22; z -= 2) {
-      scene.add(flowerCluster(-3 - Math.random(), z, 10, 2.6));
-      scene.add(flowerCluster(3 + Math.random(), z, 10, 2.6));
-      if (Math.random() < 0.5) scene.add(flowerCluster((Math.random() - .5) * 2, z, 4, 1.4));
+    const bedStep = MOBILE ? 3 : 2, bedN = MOBILE ? 6 : 10;
+    for (let z = 12; z > -22; z -= bedStep) {
+      scene.add(flowerCluster(-3 - Math.random(), z, bedN, 2.6));
+      scene.add(flowerCluster(3 + Math.random(), z, bedN, 2.6));
+      if (!MOBILE && Math.random() < 0.5) scene.add(flowerCluster((Math.random() - .5) * 2, z, 4, 1.4));
     }
     const lampZ = [10, 4, -2, -8, -14];
     lampZ.forEach((z, i) => { scene.add(lampPost(-2.4, z)); scene.add(lampPost(2.4, z)); if (i < lampZ.length - 1) { scene.add(stringLights(-2.4, z, -2.4, lampZ[i + 1], 3)); scene.add(stringLights(2.4, z, 2.4, lampZ[i + 1], 3)); } });
@@ -311,7 +313,7 @@
     // petals fall
     if (petals) { const pos = petals.geometry.attributes.position; for (let i = 0; i < pos.count; i++) { let y = pos.getY(i) - dt * (0.5 + (i % 5) * 0.1); let x = pos.getX(i) + Math.sin(t + i) * 0.003; if (y < 0) y = 16; pos.setY(i, y); pos.setX(i, x); } pos.needsUpdate = true; }
     // flowers gently sway
-    for (let i = 0; i < flowers.length; i++) flowers[i].rotation.z = Math.sin(t * 1.3 + i) * 0.12;
+    const fa = Math.min(flowers.length, 240); for (let i = 0; i < fa; i++) flowers[i].rotation.z = Math.sin(t * 1.3 + i) * 0.12;
     // frames billboard slightly toward camera
     // walking: move the camera along the path
     if (state === 'walking') {
