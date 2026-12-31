@@ -229,7 +229,7 @@
     state.is2027 = true;
     const sc = $('scene-countdown');
     if (sc) sc.classList.add('is-2027');
-    setText($('cd-title'), "It's 2027! 🎆");
+    setText($('cd-title'), "It's 2027!");
     ['cd-days', 'cd-hours', 'cd-mins', 'cd-secs'].forEach((id) => setText($(id), '00'));
     maybeMegaBurst();
     fx('startFireworks', 2.4);
