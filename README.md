@@ -16,6 +16,19 @@ A romantic, joyful, mobile-first New Year greeting experience. Open the gift, wa
 - Optional real song: drop `assets/song.mp3` and it plays instead of the built-in music (see `assets/README.txt`)
 - Fully responsive, safe-area aware, respects reduced-motion
 
+## 🎆 All experiences
+Each is a standalone page, personalise the name in the link. Sender is always Ali Hassan.
+
+| Page | Link | Idea |
+|---|---|---|
+| Classic greeting | `/` or `/?to=Name` | gift → fireworks → wishes → countdown |
+| Couples garden | `/garden.html?a=Ali%20Hassan&b=Name` | photos hang in a garden, 2026 flips to 2027 |
+| Galaxy love story | `/galaxy.html?a=Ali%20Hassan&b=Name` | hold to form a heart, star-memories, "Forever?" |
+| New Year letter | `/letter.html?to=Name` | sealed envelope opens to a typed wish |
+| For you | `/forher.html?a=Ali%20Hassan&b=Name` | tap the heart for a new reason each time |
+
+The creator page (`/create.html`) links all of them and injects a typed name automatically.
+
 ## 🌹 Couples Garden page
 A second standalone experience (`garden.html`) inspired by the "garden of the year" idea:
 walk into a night garden, your photos hang from vines in the flowers, then a 3·2·1 countdown

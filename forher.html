@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>For You 💖</title>
+  <meta name="description" content="I made this for you with code. Tap the heart to find every reason." />
+  <meta name="theme-color" content="#0b0620" />
+  <meta property="og:title" content="For You 💖" />
+  <meta property="og:description" content="Made with love and a little code. Tap the heart. 💖" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💖</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+</head>
+<body class="page-forher">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="fx-hearts" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <span class="brand">Mr.Crystal <span class="brand-dot">✦</span> 2027</span>
+    <button id="btn-music" class="chip" type="button" aria-pressed="false">🎵 Music</button>
+  </header>
+
+  <main class="forher-wrap">
+    <p class="eyebrow">I made this for you, with code</p>
+    <h1 class="title-script shimmer">For You</h1>
+    <p id="fh-names" class="gx-names">Ali Hassan &amp; You</p>
+
+    <button id="heart" class="heart-btn" type="button" aria-label="Tap the heart">
+      <span class="heart-shape"></span>
+      <span class="heart-count" id="heart-count"></span>
+    </button>
+
+    <p id="reason" class="fh-reason">Tap the heart 💗</p>
+    <p class="hint">each tap is a reason I love you</p>
+  </main>
+
+  <script src="js/effects.js?v=7" defer></script>
+  <script src="js/jukebox.js?v=7" defer></script>
+  <script src="js/forher.js?v=7" defer></script>
+</body>
+</html>

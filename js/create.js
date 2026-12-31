@@ -119,10 +119,30 @@
     if (copyAll) copyAll.addEventListener('click', async () => flash(copyAll, (await copyText(lastLinks.join('\n'))) ? 'All copied 💖' : 'Failed'));
   }
 
+  /* ---------- Experience links pick up the typed name ---------- */
+  function bindExperiences() {
+    const nameIn = $('share-name');
+    const enc = (v) => encodeURIComponent(clean(v));
+    const update = () => {
+      const n = clean(nameIn && nameIn.value);
+      const q = n ? '?to=' + enc(n) : '';
+      const couple = n ? '?a=' + encodeURIComponent('Ali Hassan') + '&b=' + enc(n) : '';
+      const set = (id, base, qs) => { const e = $(id); if (e) e.href = base + qs; };
+      set('exp-classic', './', q);
+      set('exp-letter', 'letter.html', q);
+      set('exp-garden', 'garden.html', couple);
+      set('exp-galaxy', 'galaxy.html', couple);
+      set('exp-forher', 'forher.html', couple);
+    };
+    if (nameIn) nameIn.addEventListener('input', update);
+    update();
+  }
+
   function init() {
     bindTabs();
     bindSingle();
     bindBatch();
+    bindExperiences();
     try { if (window.Effects) { window.Effects.init({ heartsCanvas: $('fx-hearts') }); window.Effects.startHearts(); } } catch (_) { /* decorative */ }
     document.documentElement.classList.add('is-loaded');
   }

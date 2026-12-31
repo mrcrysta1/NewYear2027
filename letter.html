@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A New Year Letter 💌</title>
+  <meta name="description" content="A surprise New Year letter, sealed with love. Tap the envelope to open your wish." />
+  <meta name="theme-color" content="#0b0620" />
+  <meta property="og:title" content="A New Year Letter 💌" />
+  <meta property="og:description" content="Someone sealed a New Year wish just for you. Tap to open it." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+</head>
+<body class="page-letter">
+  <div class="bg-aurora" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="fx-hearts" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <span class="brand">Mr.Crystal <span class="brand-dot">✦</span> 2027</span>
+    <button id="btn-music" class="chip" type="button" aria-pressed="false">🎵 Music</button>
+  </header>
+
+  <main class="letter-wrap">
+    <p class="eyebrow">A New Year wish, sealed for you</p>
+    <h1 class="title-script">You've got mail</h1>
+
+    <div id="env" class="env" role="button" tabindex="0" aria-label="Tap to open the letter">
+      <div class="env-back"></div>
+      <div class="env-paper"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">❤</div>
+    </div>
+    <p id="tap-hint" class="hint">tap the envelope to open 💌</p>
+
+    <div id="letter-msg" class="letter-msg" hidden>
+      <p id="greet" class="greet">Dear You,</p>
+      <p class="letter-body"><span id="wish-text"></span><span class="caret" aria-hidden="true"></span></p>
+      <p class="letter-sign">— with love, <strong data-from>Ali Hassan</strong></p>
+    </div>
+  </main>
+
+  <script src="js/effects.js?v=7" defer></script>
+  <script src="js/jukebox.js?v=7" defer></script>
+  <script src="js/letter.js?v=7" defer></script>
+</body>
+</html>
