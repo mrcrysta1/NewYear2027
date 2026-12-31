@@ -102,20 +102,38 @@
     if (!hold) return;
     const C = 2 * Math.PI * 54;
     if (arc) { arc.style.strokeDasharray = String(C); arc.style.strokeDashoffset = String(C); }
-    let t0 = 0, raf = 0, done = false; const DUR = 1200;
-    const tick = () => { const p = Math.min(1, (performance.now() - t0) / DUR); if (arc) arc.style.strokeDashoffset = String(C * (1 - p)); if (p >= 1) { finish(); return; } raf = requestAnimationFrame(tick); };
+    let t0 = 0, raf = 0, done = false, holding = false; const DUR = 1100;
+    const tick = () => {
+      if (!holding || done) return;
+      const p = Math.min(1, (performance.now() - t0) / DUR);
+      if (arc) arc.style.strokeDashoffset = String(C * (1 - p));
+      if (p >= 1) { finish(); return; }
+      raf = requestAnimationFrame(tick);
+    };
     const finish = () => {
-      if (done) return; done = true; cancelAnimationFrame(raf);
+      if (done) return; done = true; holding = false; cancelAnimationFrame(raf);
       sky.toHeart(); fx('startHearts'); audio.unlock(); audio.start(); audio.render();
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
       setTimeout(() => goTo('gx-heart'), 1500);
     };
-    const begin = (e) => { if (e && e.cancelable) e.preventDefault(); if (done) return; t0 = performance.now(); raf = requestAnimationFrame(tick); };
-    const cancel = () => { if (done) return; cancelAnimationFrame(raf); if (arc) arc.style.strokeDashoffset = String(C); };
+    const begin = (e) => {
+      if (done || holding) return;
+      if (e && e.cancelable) e.preventDefault();
+      // Capture the pointer so a small finger drift off the circle does not cancel it
+      try { if (e && e.pointerId != null && hold.setPointerCapture) hold.setPointerCapture(e.pointerId); } catch (_) {}
+      holding = true; t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    };
+    const cancel = () => { if (done) return; holding = false; cancelAnimationFrame(raf); if (arc) arc.style.strokeDashoffset = String(C); };
+    // Pointer (modern), with touch + mouse fallbacks; the holding flag stops double-starts
     hold.addEventListener('pointerdown', begin);
     hold.addEventListener('pointerup', cancel);
-    hold.addEventListener('pointerleave', cancel);
-    hold.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') begin(e); });
+    hold.addEventListener('pointercancel', cancel);
+    hold.addEventListener('touchstart', begin, { passive: false });
+    hold.addEventListener('touchend', cancel);
+    hold.addEventListener('touchcancel', cancel);
+    hold.addEventListener('mousedown', begin);
+    hold.addEventListener('mouseup', cancel);
+    hold.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !holding) { t0 = performance.now(); holding = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); } });
     hold.addEventListener('keyup', cancel);
   }
 
