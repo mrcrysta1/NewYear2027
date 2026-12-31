@@ -1010,3 +1010,54 @@ html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
 /* memory card: date + title + story */
 .gx-card-date { margin: 0 0 4px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .gx-card-title { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(22px,6vw,30px); color: var(--blush); }
+
+/* ============================================================
+   v10 · Our Story — combined stories-style page (story.html)
+   ============================================================ */
+.page-story { overflow: hidden; background: radial-gradient(130% 100% at 50% 0%, #180a34 0%, #0a0620 50%, #07030f 100%); }
+.page-story #fx-fireworks { z-index: 1; } .page-story #fx-hearts { z-index: 2; }
+.story-top { z-index: 30; }
+.story { position: fixed; inset: 0; z-index: 10; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: calc(78px + var(--safe-t)) 24px calc(60px + var(--safe-b)); opacity: 0; visibility: hidden; transform: scale(1.03); transition: opacity .6s var(--ease), transform .6s var(--ease), visibility 0s linear .6s; }
+.slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .7s var(--ease), transform .7s var(--ease), visibility 0s; }
+
+/* progress bars */
+.story-bars { position: fixed; top: calc(6px + var(--safe-t)); left: 10px; right: 10px; z-index: 31; display: flex; gap: 4px; }
+.story-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+.story-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--rose)); }
+
+/* tap zones */
+.story-nav { position: fixed; top: 0; bottom: 0; z-index: 20; border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.story-nav-l { left: 0; width: 32%; }
+.story-nav-r { right: 0; width: 68%; }
+
+/* photo slides */
+.slide-photo { position: absolute; inset: 0; background-size: cover; background-position: 50% 28%; }
+.slide-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,3,15,.92) 2%, rgba(7,3,15,.35) 34%, rgba(7,3,15,.15) 60%, rgba(7,3,15,.5) 100%); }
+.slide-cap { position: relative; z-index: 2; margin: auto 0 4vh; max-width: 24ch; font-family: var(--font-serif); font-style: italic; font-size: clamp(20px,5.6vw,28px); line-height: 1.45; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+.slide-cap.mid { margin: 14px auto 0; }
+.slide-cap.under { margin-top: 10px; }
+
+/* cover + text */
+.slide-note { margin: 12px 0 0; max-width: 26ch; color: var(--blush); font-size: clamp(15px,4.4vw,19px); line-height: 1.5; }
+.tap-pulse { margin-top: 26px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); animation: glowPulse 1.8s ease-in-out infinite; }
+
+/* heart slide */
+.slide-heart { gap: 6px; }
+.story-heart { position: relative; width: clamp(120px,40vw,180px); height: clamp(120px,40vw,180px); margin: 6px 0; }
+.story-heart span { position: absolute; inset: 18%; background: linear-gradient(160deg,#ff8fb1,var(--rose) 55%,#d63d6e); transform: rotate(-45deg); border-radius: 0 0 8px 0; box-shadow: 0 0 50px rgba(255,92,138,.6); animation: heartbeat 1.5s ease-in-out infinite; }
+.story-heart span::before, .story-heart span::after { content: ""; position: absolute; width: 100%; height: 100%; background: inherit; border-radius: 50%; }
+.story-heart span::before { top: -50%; left: 0; } .story-heart span::after { top: 0; right: -50%; }
+.gx-constellation.top { position: static; margin-bottom: 4px; }
+.gx-constellation.bot { position: static; margin-top: 4px; }
+
+/* finale */
+.story-names { margin: 6px 0 0; font-family: var(--font-script); font-size: clamp(30px,8.4vw,48px); color: var(--gold); text-shadow: 0 0 22px rgba(255,211,110,.45); }
+#story-replay { margin-top: 24px; }
+.slide-count { gap: 18px; }
+
+@media (prefers-reduced-motion: reduce) { .story-heart span, .tap-pulse { animation: none !important; } }
+
+/* v10.1 · highlight the combined story in the experiences menu */
+.exp-new { border-color: rgba(255,211,110,.5); box-shadow: 0 6px 18px rgba(0,0,0,.25), 0 0 20px rgba(255,92,138,.25); }
+.exp-new::after { content: "NEW"; margin-left: auto; font-size: 10px; letter-spacing: .14em; color: #2b0b1a; background: linear-gradient(135deg,#fff1b8,var(--gold),#ffb2c8); padding: 3px 8px; border-radius: 999px; }

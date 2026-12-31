@@ -128,6 +128,7 @@
       const q = n ? '?to=' + enc(n) : '';
       const couple = n ? '?a=' + encodeURIComponent('Ali Hassan') + '&b=' + enc(n) : '';
       const set = (id, base, qs) => { const e = $(id); if (e) e.href = base + qs; };
+      set('exp-story', 'story.html', q);
       set('exp-classic', './', q);
       set('exp-letter', 'letter.html', q);
       set('exp-garden', 'garden.html', couple);
