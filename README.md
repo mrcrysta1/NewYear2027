@@ -12,7 +12,8 @@ A romantic, joyful, mobile-first New Year greeting experience. Open the gift, wa
 - Live countdown to 2027 with a mega-burst at midnight
 - Personalised links: `?to=Name` (sender is always Ali Hassan). Visitors with no name are asked their name on arrival.
 - Separate creator page (`create.html`) with WhatsApp share, copy link, native share, preview
-- Dreamy Web Audio soundtrack (chord pad + bell melody, no audio files) that starts when the gift opens, haptics
+- Festive Web Audio soundtrack (chord pad + bell melody + upbeat kick/shaker groove, no audio files) that starts when the gift opens, haptics
+- Optional real song: drop `assets/song.mp3` and it plays instead of the built-in music (see `assets/README.txt`)
 - Fully responsive, safe-area aware, respects reduced-motion
 
 ## 🔗 Personalise

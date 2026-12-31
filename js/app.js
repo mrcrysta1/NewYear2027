@@ -258,6 +258,7 @@
      ===================================================== */
   const audio = (() => {
     let ctx = null, master = null, nodes = [], timers = [], playing = false, stopTimer = 0, chordIdx = 0;
+    let fileEl = null, useFile = false, fileRamp = 0;
     const AC = window.AudioContext || window.webkitAudioContext;
     const n2f = (m) => 440 * Math.pow(2, (m - 69) / 12);          // MIDI -> Hz
     // Dreamy progression: Cmaj7 - Am7 - Fmaj7 - G(add9)  (pad voicings, MIDI)
@@ -275,7 +276,39 @@
     }
     const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 
-    function start() {
+    // ---- optional external song file: drop a track at MUSIC_FILE and it plays instead of the synth ----
+    const MUSIC_FILE = 'assets/song.mp3';
+    function probeFile() {
+      try {
+        const a = new Audio();
+        a.preload = 'auto'; a.loop = true; a.volume = 0;
+        a.addEventListener('canplaythrough', () => { fileEl = a; useFile = true; }, { once: true });
+        a.addEventListener('error', () => { useFile = false; fileEl = null; });
+        a.src = MUSIC_FILE;
+      } catch (_) { useFile = false; }
+    }
+    function fadeFile(to, ms, then) {
+      if (!fileEl) { if (then) then(); return; }
+      clearInterval(fileRamp);
+      const from = fileEl.volume, steps = Math.max(1, Math.round(ms / 40)); let i = 0;
+      fileRamp = setInterval(() => {
+        i++; const v = from + (to - from) * (i / steps);
+        try { fileEl.volume = Math.max(0, Math.min(1, v)); } catch (_) { /* ignore */ }
+        if (i >= steps) { clearInterval(fileRamp); if (then) then(); }
+      }, 40);
+    }
+    function startFile() {
+      if (!fileEl) return;
+      try { fileEl.volume = 0; const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { /* ignore */ }
+      fadeFile(0.8, 600);
+    }
+    function stopFile() { fadeFile(0, 500, () => { try { fileEl.pause(); } catch (_) { /* ignore */ } }); }
+
+    // Route to the file when present, otherwise the built-in synth
+    function start() { if (useFile) { playing = true; startFile(); } else startSynth(); }
+    function stop() { if (useFile) { playing = false; stopFile(); } else stopSynth(); }
+
+    function startSynth() {
       if (playing || !unlock()) return;
       clearTimeout(stopTimer);
       playing = true;
@@ -330,6 +363,34 @@
         o.onended = () => { try { o.disconnect(); h.disconnect(); hg.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
       };
 
+      // --- festive groove: soft kick + offbeat shaker (party feel) ---
+      const perc = ctx.createGain(); perc.gain.value = 0.9; perc.connect(master);
+      nodes.push(perc);
+      const makeNoise = (dur) => { const b = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * dur)), ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+      const kickHit = (now) => {
+        const o = ctx.createOscillator(); o.type = 'sine'; const g = ctx.createGain();
+        o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.5, now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        o.connect(g).connect(perc); o.start(now); o.stop(now + 0.2);
+        o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
+      };
+      const shakerHit = (now, vel) => {
+        const srcN = ctx.createBufferSource(); srcN.buffer = makeNoise(0.05);
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6000;
+        const g = ctx.createGain(); g.gain.setValueAtTime(vel, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        srcN.connect(hp).connect(g).connect(perc); srcN.start(now); srcN.stop(now + 0.08);
+        srcN.onended = () => { try { srcN.disconnect(); hp.disconnect(); g.disconnect(); } catch (_) { /* ignore */ } };
+      };
+      const BEAT = 0.5;                                                   // ~120 BPM, upbeat
+      const groove = () => {
+        if (!playing || !ctx) return;
+        const now = ctx.currentTime + 0.03;
+        kickHit(now);
+        shakerHit(now + BEAT / 2, 0.16);
+        later(groove, BEAT * 1000);
+      };
+      later(groove, 250);
+
       // --- chord changes every 4s, glide the pad; melody follows the chord
       chordIdx = 0;
       const changeChord = () => {
@@ -360,7 +421,7 @@
       later(melody, 600);
     }
 
-    function stop() {
+    function stopSynth() {
       if (!playing || !ctx || !master) return;
       playing = false;
       timers.forEach(clearTimeout); timers = [];
@@ -391,16 +452,26 @@
     }
 
     function bind() {
+      probeFile();
       const btn = $('btn-music');
       if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
       render();
       document.addEventListener('visibilitychange', () => {   // be polite when tab hidden
+        if (useFile && fileEl) {
+          if (document.hidden) { try { fileEl.pause(); } catch (_) { /* ignore */ } }
+          else if (state.musicOn) { try { const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { /* ignore */ } }
+          return;
+        }
         if (!ctx) return;
         if (document.hidden) { if (ctx.state === 'running') ctx.suspend().catch(() => {}); }
         else if (state.musicOn && ctx.state === 'suspended') ctx.resume().catch(() => {});
       });
-      // iOS sometimes needs a second gesture to actually resume: retry on the next touch/click
-      const kick = () => { if (state.musicOn && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
+      // Some phones need a second gesture to actually start audio: retry on the next touch/click
+      const kick = () => {
+        if (!state.musicOn) return;
+        if (useFile && fileEl && fileEl.paused) { try { const p = fileEl.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { /* ignore */ } }
+        else if (!useFile && ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+      };
       document.addEventListener('touchend', kick, { passive: true });
       document.addEventListener('click', kick, { passive: true });
     }
