@@ -158,7 +158,7 @@
     border.position.set(x, 2.4, z); grp.add(border);
     const tex = new THREE.TextureLoader().load(url);
     tex.colorSpace = THREE.SRGBColorSpace || undefined;
-    const photo = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.4), new THREE.MeshBasicMaterial({ map: tex }));
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.4), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
     photo.position.set(x, 2.45, z + (face > 0 ? 0.04 : -0.04)); photo.rotation.y = face > 0 ? 0 : Math.PI;
     grp.add(photo); frames.push(grp);
     grp.rotation.y = face > 0 ? -0.35 * Math.sign(x) : Math.PI + 0.35 * Math.sign(x);
@@ -327,7 +327,7 @@
     overlay('g3-collage', true); fx('startHearts');
   }
   function startCountdown() {
-    if (state !== 'walking') return; state = 'countdown';
+    if (state === 'countdown' || state === 'finale') return; state = 'countdown';
     overlay('g3-count', true);
     const box = $('g3-321'); let n = 3;
     const beat = () => {
