@@ -1218,3 +1218,20 @@ html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
 #story-replay { position: relative; z-index: 30; }
 .cards { width: 100% !important; }            /* was 100vw — caused edge clipping */
 .wish-card h3 { line-height: 1.2; padding-bottom: .06em; }
+
+/* v25 · fallback for browsers/in-app webviews WITHOUT backdrop-filter
+   (WhatsApp, Instagram, Facebook, older Android WebView). Without blur the
+   8%-white "glass" is nearly invisible, so give every glass surface a solid
+   themed background so cards/chips/buttons stay readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wish-card { background: linear-gradient(160deg, rgba(58,41,96,.95), rgba(38,25,64,.97)); }
+  .cards .wish-card { border-color: rgba(255,255,255,.22); }
+  .chip { background: rgba(48,34,80,.92); }
+  .btn-ghost { background: rgba(48,34,80,.92); }
+  .name-input, input.name-input { background: rgba(40,27,68,.95); }
+  .panel { background: rgba(30,20,52,.97); }
+  .dot, .dots .dot { background: rgba(255,255,255,.18); }
+  .gx-card { background: rgba(6,3,16,.96); }
+  .g3-gallery { background: rgba(8,4,20,.96); }
+  .g3-cap, .g3-caption { background: rgba(7,3,15,.8); }
+}
