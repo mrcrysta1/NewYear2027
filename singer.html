@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/singer.css?v=1" />
+  <link rel="stylesheet" href="css/singer.css?v=2" />
 </head>
 <body class="page-singer">
+  <div id="s-notes" class="s-notes" aria-hidden="true"></div>
   <button id="s-music" class="s-chip" type="button" aria-pressed="false">🎵 Music</button>
 
   <main class="s-wrap">
@@ -27,6 +28,7 @@
         <span class="s-shine" aria-hidden="true"></span>
       </div>
       <figcaption class="s-cap">Ulte Dilwali larki</figcaption>
+      <div id="s-eq" class="s-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </figure>
 
     <p class="s-wish">May this new year be as beautiful as your voice, and every day sing back to you. 🎶</p>
@@ -34,6 +36,6 @@
   </main>
 
   <audio id="s-audio" src="assets/singer-song.ogg" loop preload="auto"></audio>
-  <script src="js/singer.js?v=1" defer></script>
+  <script src="js/singer.js?v=2" defer></script>
 </body>
 </html>
