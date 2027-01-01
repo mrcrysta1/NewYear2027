@@ -33,5 +33,15 @@
   if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
   ['pointerdown', 'touchend', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, firstGesture, { once: true, passive: true }));
   document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) { try { audio.pause(); } catch (_) {} } else if (on) { try { audio.play(); } catch (_) {} } });
+  // drag-to-scroll the buddy cards (mouse); touch uses native swipe
+  (function () {
+    const el = document.getElementById('s-cards'); if (!el) return;
+    let down = false, sx = 0, sl = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; down = true; sx = e.clientX; sl = el.scrollLeft; el.style.cursor = 'grabbing'; });
+    el.addEventListener('pointermove', (e) => { if (!down) return; el.scrollLeft = sl - (e.clientX - sx); });
+    const up = () => { down = false; el.style.cursor = 'grab'; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
+  })();
+
   render();
 })();

@@ -4,16 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Happy New Year 2027 🤍</title>
-  <meta name="description" content="A simple, classic New Year wish." />
+  <meta name="description" content="A simple, classic New Year wish for a friend who sings." />
   <meta name="theme-color" content="#efe6d6" />
   <meta name="robots" content="noindex" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤍</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/singer.css?v=2" />
+  <link rel="stylesheet" href="css/singer.css?v=3" />
 </head>
 <body class="page-singer">
+  <div class="s-bg3d" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div id="s-notes" class="s-notes" aria-hidden="true"></div>
   <button id="s-music" class="s-chip" type="button" aria-pressed="false">🎵 Music</button>
 
@@ -31,11 +32,21 @@
       <div id="s-eq" class="s-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </figure>
 
-    <p class="s-wish">May this new year be as beautiful as your voice, and every day sing back to you. 🎶</p>
+    <p class="s-wish">You always sing for us 🎶 — so here's my little wish for you: <strong>Happy New Year.</strong></p>
+
+    <div id="s-cards" class="s-cards">
+      <article class="s-card"><span class="s-card-ic">🎶</span><h3>You Sing For Us</h3><p>The way you sing turns an ordinary evening into a memory. Thank you for that.</p></article>
+      <article class="s-card"><span class="s-card-ic">💛</span><h3>Best Buddy</h3><p>To the friend who makes every day sound a little sweeter. Lucky to have you.</p></article>
+      <article class="s-card"><span class="s-card-ic">✨</span><h3>New Year Wish</h3><p>May 2027 give you a stage, a spotlight, and applause that never ends.</p></article>
+      <article class="s-card"><span class="s-card-ic">🌙</span><h3>Always</h3><p>Through every verse and every chorus, I'm in the front row, cheering.</p></article>
+      <article class="s-card"><span class="s-card-ic">🎉</span><h3>Keep Shining</h3><p>Keep singing, keep smiling. Here's to a brand new year, buddy.</p></article>
+    </div>
+    <p class="s-swipe">swipe the cards →</p>
+
     <p class="s-sign">— with love</p>
   </main>
 
   <audio id="s-audio" src="assets/singer-song.ogg" loop preload="auto"></audio>
-  <script src="js/singer.js?v=2" defer></script>
+  <script src="js/singer.js?v=3" defer></script>
 </body>
 </html>
