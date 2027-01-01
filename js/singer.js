@@ -24,7 +24,7 @@
   setInterval(() => { if (on) spawnNote(); }, 650);
 
   // 3D tilt the photo toward the pointer
-  const frame = document.querySelector('.s-frame');
+  const frame = document.querySelector('.s-stage');
   if (frame) {
     addEventListener('pointermove', (e) => { const r = frame.getBoundingClientRect(); const dx = (e.clientX - (r.left + r.width / 2)) / r.width; const dy = (e.clientY - (r.top + r.height / 2)) / r.height; frame.style.animation = 'none'; frame.style.transform = `rotateY(${dx * 16}deg) rotateX(${-dy * 12}deg) translateY(-2px)`; }, { passive: true });
     addEventListener('pointerleave', () => { frame.style.animation = ''; frame.style.transform = ''; }, { passive: true });
