@@ -1,0 +1,24 @@
+/* singer.js — plays only the shared song; starts on first touch; toggle button. */
+(function () {
+  'use strict';
+  const audio = document.getElementById('s-audio');
+  const btn = document.getElementById('s-music');
+  let on = false, kicked = false;
+
+  function render() { if (btn) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? '🔊 Music on' : '🎵 Music'; } }
+  function play() { if (!audio) return; try { audio.volume = 0; const p = audio.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} fade(1, 400); on = true; render(); }
+  function pause() { fade(0, 300, () => { try { audio.pause(); } catch (_) {} }); on = false; render(); }
+  let ramp = 0;
+  function fade(to, ms, then) {
+    if (!audio) { if (then) then(); return; }
+    clearInterval(ramp); const from = audio.volume, steps = Math.max(1, Math.round(ms / 40)); let i = 0;
+    ramp = setInterval(() => { i++; try { audio.volume = Math.max(0, Math.min(1, from + (to - from) * (i / steps))); } catch (_) {} if (i >= steps) { clearInterval(ramp); if (then) then(); } }, 40);
+  }
+  function toggle() { if (on) pause(); else play(); }
+  function firstGesture() { if (kicked || on) return; kicked = true; play(); }
+
+  if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+  ['pointerdown', 'touchend', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, firstGesture, { once: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) { try { audio.pause(); } catch (_) {} } else if (on) { try { audio.play(); } catch (_) {} } });
+  render();
+})();
