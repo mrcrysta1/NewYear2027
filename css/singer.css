@@ -172,3 +172,20 @@ body {
 .s-swipe { margin: 10px 0 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) { .s-bg3d span { animation: none; } }
+
+/* v4 · cover photo as an upside-down (ulta) heart */
+.s-frame {
+  --w: clamp(240px, 78vw, 310px);
+  width: var(--w); height: calc(var(--w) * 1.12);
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important;
+  clip-path: url(#ultaHeart); -webkit-clip-path: url(#ultaHeart);
+  filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 14px 26px rgba(74,63,51,.4));
+}
+.s-rot {
+  width: calc(var(--w) * 1.12); height: var(--w);
+  transform: translate(-50%, -50%) rotate(-90deg); border-radius: 0;
+}
+.s-rot img { object-position: 50% 60%; }
+.s-shine { border-radius: 0; }
+.s-figure { margin-top: 8px; }
