@@ -134,7 +134,7 @@
     setBars(); clearTimeout(timer);
     const s = data[i];
     const nx = document.getElementById('story-next'), pv = document.getElementById('story-prev');
-    const navOff = (s.type === 'frames');   // let finger-swipe reach the slider on frames slides
+    const navOff = (s.type === 'frames' || s.type === 'finale');   // let finger-swipe reach the slider on frames slides
     if (nx) nx.style.pointerEvents = navOff ? 'none' : '';
     if (pv) pv.style.pointerEvents = navOff ? 'none' : '';
     if (s.type === 'count') runCountdown();

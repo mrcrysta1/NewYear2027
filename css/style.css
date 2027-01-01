@@ -1,3 +1,5 @@
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; max-width: 100%; }
 /* ============================================================
    NewYear 2027 · "A Surprise For You" · Design System
    Mobile-first · romantic / dreamy · by Ali Hassan (Mr.Crystal)
@@ -1211,3 +1213,8 @@ html.is-loaded .stage { animation: stageIn 1.1s var(--ease) both; }
   .g3-overlay { padding-top: calc(64px + var(--safe-t)); padding-bottom: calc(40px + var(--safe-b)); }
   .pair-heart { width: clamp(100px, 30vw, 150px); }
 }
+
+/* v24 · responsive + interaction fixes (audit) */
+#story-replay { position: relative; z-index: 30; }
+.cards { width: 100% !important; }            /* was 100vw — caused edge clipping */
+.wish-card h3 { line-height: 1.2; padding-bottom: .06em; }

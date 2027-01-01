@@ -174,9 +174,10 @@
       let dodges = 0;
       const flee = (e) => {
         if (e && e.cancelable) e.preventDefault();
-        dodges++; no.style.position = 'fixed'; const pad = 70;
-        no.style.left = (pad + Math.random() * (innerWidth - pad * 2 - no.offsetWidth)) + 'px';
-        no.style.top = (pad + Math.random() * (innerHeight - pad * 2 - no.offsetHeight)) + 'px';
+        dodges++; no.style.position = 'fixed'; const pad = 20;
+        const rx = Math.max(0, innerWidth - pad * 2 - no.offsetWidth), ry = Math.max(0, innerHeight - pad * 2 - no.offsetHeight);
+        no.style.left = (pad + Math.random() * rx) + 'px';
+        no.style.top = (pad + Math.random() * ry) + 'px';
         if (dodges === 2) no.textContent = 'No?';
         if (dodges === 3) no.textContent = 'please 🙈';
         if (dodges >= 4) no.textContent = "you can't 💘";
